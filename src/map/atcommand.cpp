@@ -11483,6 +11483,51 @@ ACMD_FUNC(macrochecker){
 	return 0;
 }
 
+ACMD_FUNC(namecolor){
+	nullpo_retr(-1, sd);
+
+	if( message[0] == '\0' ){
+		snprintf( atcmd_output, sizeof(atcmd_output), "Usage: %s <RRGGBB|#RRGGBB|0xRRGGBB|off>", command );
+		clif_displaymessage( fd, atcmd_output );
+		return -1;
+	}
+
+	char color_text[32] = {};
+	if( sscanf( message, "%31s", color_text ) < 1 ){
+		snprintf( atcmd_output, sizeof(atcmd_output), "Usage: %s <RRGGBB|#RRGGBB|0xRRGGBB|off>", command );
+		clif_displaymessage( fd, atcmd_output );
+		return -1;
+	}
+
+	if( strcmpi( color_text, "off" ) == 0 ||
+		strcmpi( color_text, "clear" ) == 0 ||
+		strcmpi( color_text, "none" ) == 0 ){
+		pc_set_name_color( sd, 0 );
+		clif_displaymessage( fd, "Player name color cleared." );
+		return 0;
+	}
+
+	char* raw = color_text;
+	if( raw[0] == '#' )
+		raw++;
+	if( raw[0] == '0' && ( raw[1] == 'x' || raw[1] == 'X' ) )
+		raw += 2;
+
+	char* end = nullptr;
+	const unsigned long parsed = strtoul( raw, &end, 16 );
+	if( end == raw || *end != '\0' || parsed == 0 || parsed > 0xFFFFFFUL ){
+		snprintf( atcmd_output, sizeof(atcmd_output), "Invalid color. Use six hex digits, for example: %s FFCC00", command );
+		clif_displaymessage( fd, atcmd_output );
+		return -1;
+	}
+
+	pc_set_name_color( sd, static_cast<uint32>( parsed ) );
+
+	snprintf( atcmd_output, sizeof(atcmd_output), "Player name color set to: #%06lX", parsed );
+	clif_displaymessage( fd, atcmd_output );
+	return 0;
+}
+
 #include <custom/atcommand.inc>
 
 /**
@@ -11604,6 +11649,7 @@ void atcommand_basecommands(void) {
 		ACMD_DEF(recallall),
 		ACMD_DEFR(reload,ATCMD_NOSCRIPT),
 		ACMD_DEF(reloaditemdb),
+		ACMD_DEF(namecolor),
 		ACMD_DEF(reloadcashdb),
 		ACMD_DEF(reloadmobdb),
 		ACMD_DEF(reloadskilldb),

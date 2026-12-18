@@ -1697,6 +1697,7 @@ int32 clif_spawn( const block_list* bl, bool walking ){
 	}
 
 	clif_refresh_clothcolor( *bl, AREA_WOS );
+	clif_extended_name( bl, bl, AREA_WOS );
 
 	switch (bl->type)
 	{
@@ -5065,6 +5066,7 @@ void clif_getareachar_unit( map_session_data* sd,block_list *bl ){
 	}
 
 	clif_refresh_clothcolor( *bl, SELF, sd );
+	clif_extended_name( bl, sd, SELF );
 
 	switch (bl->type)
 	{
@@ -9918,6 +9920,27 @@ void clif_refresh(map_session_data *sd)
 }
 
 
+/// Send EXTN metadata to clients using the paired WARP patches.
+void clif_extended_name( const block_list* bl, const block_list* receiver, send_target target ){
+	if( !PACKETVER_SUPPORTS_COMMUNITY_PACKETS || bl == nullptr || bl->m < 0 ||
+		!battle_config.feature_custom_name_color_packet ){
+		return;
+	}
+
+	PACKET_ZC_EXT_NAME packet{};
+	packet.packetType = HEADER_ZC_EXT_NAME;
+	packet.packetLength = sizeof( packet );
+	packet.magic = 0x4558544E; // EXTN
+	packet.gid = bl->id;
+	const auto* sd = BL_CAST( BL_PC, bl );
+	if( sd == nullptr || sd->fakename[0] != '\0' ){
+		return;
+	}
+	packet.name_color = sd->status.name_color & 0x00FFFFFF;
+	safestrncpy( packet.shortName, status_get_name( *bl ), sizeof( packet.shortName ) );
+	clif_send( &packet, sizeof( packet ), receiver, target );
+}
+
 /// Updates the object's (bl) name on client.
 /// Used to update when a char leaves a party/guild. [Skotlex]
 /// Needed because when you send a 0x95 packet, the client will not remove the cached party/guild info that is not sent.
@@ -9978,6 +10001,7 @@ void clif_name( const block_list* src, const block_list* bl, send_target target 
 #endif
 
 			clif_send(&packet, sizeof(packet), src, target);
+			clif_extended_name( bl, src, target );
 		}
 			break;
 		//[blackhole89]

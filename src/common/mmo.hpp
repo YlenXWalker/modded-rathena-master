@@ -613,6 +613,7 @@ struct mmo_charstatus {
 	bool show_equip, disable_call;
 	bool disable_partyinvite;
 	bool disable_showcostumes;
+	uint32 name_color; ///< RGB 0x00RRGGBB, zero for the default name color.
 	int16 rename;
 
 	time_t delete_date;

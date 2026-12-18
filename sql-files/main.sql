@@ -211,6 +211,7 @@ CREATE TABLE IF NOT EXISTS `char` (
   `account_id` int(11) unsigned NOT NULL default '0',
   `char_num` tinyint(1) NOT NULL default '0',
   `name` varchar(30) NOT NULL DEFAULT '',
+  `name_color` int(11) unsigned NOT NULL DEFAULT '0',
   `class` smallint(6) unsigned NOT NULL default '0',
   `base_level` smallint(6) unsigned NOT NULL default '1',
   `job_level` smallint(6) unsigned NOT NULL default '1',

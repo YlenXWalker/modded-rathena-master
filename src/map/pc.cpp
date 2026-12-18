@@ -2237,6 +2237,7 @@ bool pc_authok(map_session_data *sd, uint32 login_id2, time_t expiration_time, i
 
 	clif_inventory_expansion_info( sd );
 	clif_authok(sd);
+	clif_extended_name( sd, sd, SELF );
 
 	//Prevent S. Novices from getting the no-death bonus just yet. [Skotlex]
 	sd->die_counter=-1;
@@ -16170,4 +16171,15 @@ void do_init_pc(void) {
 	ers_chunk_size(pc_sc_display_ers, 150);
 	ers_chunk_size(num_reg_ers, 300);
 	ers_chunk_size(str_reg_ers, 50);
+}
+
+/// Broadcast the updated name color and save it through the char-server.
+void pc_set_name_color( map_session_data* sd, uint32 color ){
+	if( sd == nullptr || sd->status.name_color == ( color & 0x00FFFFFF ) ){
+		return;
+	}
+
+	sd->status.name_color = color & 0x00FFFFFF;
+	clif_name_area( sd );
+	chrif_save( sd, CSAVE_NORMAL );
 }

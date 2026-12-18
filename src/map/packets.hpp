@@ -4,6 +4,8 @@
 #ifndef PACKETS_HPP
 #define PACKETS_HPP
 
+#include <cstddef>
+
 #pragma warning( push )
 #pragma warning( disable : 4200 )
 
@@ -2207,6 +2209,25 @@ struct PACKET_ZC_UI_ACTION {
 	int32 data;
 } __attribute__((packed));
 DEFINE_PACKET_HEADER(ZC_UI_ACTION, 0x0af0);
+
+/// Extended name and player color metadata, independent of the native name width.
+struct PACKET_ZC_EXT_NAME {
+	uint16 packetType;
+	uint16 packetLength;
+	uint32 magic;
+	uint32 gid;
+	char shortName[128];
+	char party_name[128];
+	char guild_name[128];
+	char position_name[128];
+	char title_name[128];
+	uint8 type; ///< PC, monster, NPC, warp, pet, homunculus, mercenary, elemental (0–7).
+	uint32 name_color; ///< 0x00RRGGBB, zero for the default player name color.
+} __attribute__((packed));
+DEFINE_PACKET_HEADER(ZC_EXT_NAME, 0x0bb7);
+static_assert( sizeof( PACKET_ZC_EXT_NAME ) == 657 );
+static_assert( offsetof( PACKET_ZC_EXT_NAME, type ) == 652 );
+static_assert( offsetof( PACKET_ZC_EXT_NAME, name_color ) == 653 );
 
 // NetBSD 5 and Solaris don't like pragma pack but accept the packed attribute
 #if !defined( sun ) && ( !defined( __NETBSD__ ) || __NetBSD_Version__ >= 600000000 )

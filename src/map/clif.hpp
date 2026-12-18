@@ -1223,6 +1223,8 @@ void clif_quest_show_event( const map_session_data* sd, const block_list* bl, e_
 void clif_displayexp(const map_session_data* sd, t_exp exp, char type, bool quest, bool lost );
 
 int32 clif_send( const void* buf, int32 len, const block_list* bl, enum send_target type );
+void clif_extended_name( const block_list* bl, const block_list* receiver, send_target target );
+
 void do_init_clif(void);
 void do_final_clif(void);
 

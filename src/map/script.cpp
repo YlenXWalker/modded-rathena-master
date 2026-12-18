@@ -27875,6 +27875,82 @@ BUILDIN_FUNC(mesemotion){
 #endif
 }
 
+static bool buildin_namecolor_parse( script_state* st, int32 loc, uint32& color ){
+	if( script_isstring( st, loc ) ){
+		const char* input = script_getstr( st, loc );
+
+		if( input == nullptr || input[0] == '\0' ||
+			strcmpi(input, "off") == 0 ||
+			strcmpi(input, "clear") == 0 ||
+			strcmpi(input, "none") == 0 ){
+			color = 0;
+			return true;
+		}
+
+		if( input[0] == '#')
+			input++;
+		if( input[0] == '0' && (input[1] == 'x' || input[1] == 'X'))
+			input += 2;
+
+		char* end = nullptr;
+		errno = 0;
+		const unsigned long parsed = std::strtoul( input, &end, 16 );
+
+		if( errno != 0 || end == input || *end != '\0' || parsed > 0xFFFFFFUL)
+			return false;
+
+		color = static_cast<uint32>( parsed );
+		return true;
+	}
+
+	const int64 parsed = script_getnum( st, loc );
+
+	if( parsed < 0 || parsed > 0xFFFFFF)
+		return false;
+
+	color = static_cast<uint32>( parsed );
+	return true;
+}
+
+BUILDIN_FUNC(setnamecolor)
+{
+	map_session_data* sd = nullptr;
+	uint32 color = 0;
+
+	if( !buildin_namecolor_parse(st, 2, color) ){
+		ShowWarning("buildin_setnamecolor: Invalid color. Use 0xRRGGBB, #RRGGBB, RRGGBB, or 0 to clear.\n");
+		return SCRIPT_CMD_FAILURE;
+	}
+
+	if( script_hasdata( st, 3 ) ){
+		if( !script_charid2sd( 3, sd ))
+			return SCRIPT_CMD_FAILURE;
+	}else if( !script_rid2sd( sd ) ){
+		return SCRIPT_CMD_FAILURE;
+	}
+
+	pc_set_name_color( sd, color );
+	return SCRIPT_CMD_SUCCESS;
+}
+
+BUILDIN_FUNC(getnamecolor)
+{
+	map_session_data* sd = nullptr;
+
+	if( script_hasdata( st, 2 ) ){
+		if( !script_charid2sd( 2, sd ) ){
+			script_pushint( st, 0 );
+			return SCRIPT_CMD_FAILURE;
+		}
+	}else if( !script_rid2sd( sd ) ){
+		script_pushint( st, 0 );
+		return SCRIPT_CMD_FAILURE;
+	}
+
+	script_pushint( st, sd->status.name_color & 0x00FFFFFF );
+	return SCRIPT_CMD_SUCCESS;
+}
+
 #include <custom/script.inc>
 
 // declarations that were supposed to be exported from npc_chat.cpp
@@ -28653,6 +28729,9 @@ struct script_function buildin_func[] = {
 	BUILDIN_DEF( mesitemicon, "v??" ),
 	BUILDIN_DEF(meshyperlink, "ss"),
 	BUILDIN_DEF(mesemotion,"i"),
+
+	BUILDIN_DEF(setnamecolor, "v?"),
+	BUILDIN_DEF(getnamecolor, "?"),
 
 #include <custom/script_def.inc>
 

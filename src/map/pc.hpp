@@ -1795,4 +1795,6 @@ void pc_macro_reporter_process(map_session_data &sd, int32 reporter_account_id =
 void pc_reputation_generate();
 #endif
 
+void pc_set_name_color( map_session_data* sd, uint32 color );
+
 #endif /* PC_HPP */
