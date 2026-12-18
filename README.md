@@ -1,6 +1,10 @@
 <img src="doc/logo.png" align="right" height="90" />
 
 # rAthena
+
+This fork adds optional [community client mods](doc/community_mods.md) for
+player and item colors, custom enchant grade names and colors, 128-byte entity
+names, and iRO-style item auras. The original rAthena setup guide follows.
 ![clang](https://img.shields.io/github/actions/workflow/status/rathena/rathena/build_servers_clang.yml?label=clang%20build&logo=llvm) 
 ![cmake](https://img.shields.io/github/actions/workflow/status/rathena/rathena/build_servers_cmake.yml?label=cmake%20build&logo=cmake)
 ![gcc](https://img.shields.io/github/actions/workflow/status/rathena/rathena/build_servers_gcc.yml?label=gcc%20build&logo=gnu) 
