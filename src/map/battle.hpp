@@ -784,6 +784,8 @@ struct Battle_Config
 	int32 oridecon_research_fix;
 
 	int32 feature_custom_item_color_packet;
+	int32 feature_custom_grade_color_packet;
+	int32 feature_custom_floor_item_grade;
 	int32 feature_custom_name_color_packet;
 
 #include <custom/battle_config_struct.inc>

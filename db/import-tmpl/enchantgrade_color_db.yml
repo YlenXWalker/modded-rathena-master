@@ -1,0 +1,45 @@
+# This file is a part of rAthena.
+#   Copyright(C) 2021 rAthena Development Team
+#   https://rathena.org - https://github.com/rathena
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <http://www.gnu.org/licenses/>.
+#
+###########################################################################
+# Enchant Grade Color Database
+###########################################################################
+#
+# Credits: Louis T Steinhil Development Team - https://github.com/YlenXWalker
+#
+# Enchant Grade Color Settings
+#
+###########################################################################
+# - Grade                   Required numeric grade, from 1 to 255; the item and client must support it.
+#   Label                   Required legacy label, 1–116 bytes, without brackets, newlines or NUL.
+#   Color                   Required RGB value, decimal or 0xRRGGBB, from 0 to 0xFFFFFF.
+#
+# The server sends a typed ICL2 grade and a legacy _GRADE_<N>_<Label> record.
+# WARP uses its own Inputs/enchant_grade.yml for custom display labels.
+# Later rows replace earlier rows for the same grade. Header.Clear replaces the
+# preceding entries. An unconfigured grade has no custom color. Legacy hex
+# without 0x is accepted only when it contains A–F; prefer an explicit prefix.
+###########################################################################
+
+Header:
+  Type: ENCHANTGRADE_COLOR_DB
+  Version: 1
+
+# Body:
+#   - Grade: 1
+#     Label: Rare
+#     Color: 0x0000FF

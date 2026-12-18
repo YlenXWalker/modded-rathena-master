@@ -8911,6 +8911,8 @@ static const struct _battle_data {
 	{ "oridecon_research_fix",              &battle_config.oridecon_research_fix,           0,      0,      1,              },
 
 	{ "feature.custom_item_color_packet", &battle_config.feature_custom_item_color_packet, 0, 0, 1 },
+	{ "feature.custom_grade_color_packet", &battle_config.feature_custom_grade_color_packet, 0, 0, 1 },
+	{ "feature.custom_floor_item_grade", &battle_config.feature_custom_floor_item_grade, 0, 0, 1 },
 	{ "feature.custom_name_color_packet", &battle_config.feature_custom_name_color_packet, 0, 0, 1 },
 
 #include <custom/battle_config_init.inc>

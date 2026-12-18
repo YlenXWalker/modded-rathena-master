@@ -858,6 +858,23 @@ void clif_charselectok(int32 id, uint8 ok)
 	clif_send( &packet, sizeof( packet ), sd, SELF );
 }
 
+static void clif_send_floor_item_grade( const flooritem_data& fitem, const block_list& receiver, send_target target ){
+	if( !PACKETVER_SUPPORTS_COMMUNITY_PACKETS || !battle_config.feature_custom_floor_item_grade ||
+		!battle_config.feature_custom_item_color_packet || !battle_config.feature_custom_grade_color_packet ||
+		fitem.id < MIN_FLOORITEM || fitem.id >= MAX_FLOORITEM || !fitem.item.identify ||
+		fitem.item.enchantgrade == ENCHANTGRADE_NONE || fitem.item.enchantgrade > MAX_ENCHANTGRADE ){
+		return;
+	}
+
+	PACKET_ZC_FLOOR_ITEM_GRADE packet{};
+	packet.packetType = HEADER_ZC_FLOOR_ITEM_GRADE;
+	packet.packetLength = sizeof( packet );
+	packet.magic = 0x31434746; // FGC1
+	packet.floorId = static_cast<uint32>( fitem.id );
+	packet.grade = static_cast<uint8>( fitem.item.enchantgrade );
+	clif_send( &packet, sizeof( packet ), &receiver, target );
+}
+
 /// Makes an item appear on the ground.
 /// 009E <id>.L <name id>.W <identified>.B <x>.W <y>.W <subX>.B <subY>.B <amount>.W (ZC_ITEM_FALL_ENTRY)
 /// 084B <id>.L <name id>.W <type>.W <identified>.B <x>.W <y>.W <subX>.B <subY>.B <amount>.W (ZC_ITEM_FALL_ENTRY4)
@@ -921,6 +938,7 @@ void clif_dropflooritem( const flooritem_data* fitem, bool canShowEffect ){
 	}
 #endif
 	clif_send( &p, sizeof(p), fitem, AREA );
+	clif_send_floor_item_grade( *fitem, *fitem, AREA );
 }
 
 
@@ -5404,6 +5422,7 @@ void clif_getareachar_item( map_session_data& sd, flooritem_data& fitem ){
 	p.subY = fitem.suby;
 
 	clif_send( &p, sizeof( p ), &sd, SELF );
+	clif_send_floor_item_grade( fitem, sd, SELF );
 }
 
 /// Notifes client about Graffiti

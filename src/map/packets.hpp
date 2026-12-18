@@ -2242,6 +2242,17 @@ static_assert( sizeof( PACKET_ZC_EXT_NAME ) == 657 );
 static_assert( offsetof( PACKET_ZC_EXT_NAME, type ) == 652 );
 static_assert( offsetof( PACKET_ZC_EXT_NAME, name_color ) == 653 );
 
+/// Optional numeric enchant grade for an identified floor item (FGC1).
+struct PACKET_ZC_FLOOR_ITEM_GRADE {
+	uint16 packetType;
+	uint16 packetLength;
+	uint32 magic;
+	uint32 floorId;
+	uint8 grade;
+} __attribute__((packed));
+DEFINE_PACKET_HEADER(ZC_FLOOR_ITEM_GRADE, 0x0bef);
+static_assert( sizeof( PACKET_ZC_FLOOR_ITEM_GRADE ) == 13 );
+
 // NetBSD 5 and Solaris don't like pragma pack but accept the packed attribute
 #if !defined( sun ) && ( !defined( __NETBSD__ ) || __NetBSD_Version__ >= 600000000 )
 	#pragma pack( pop )
