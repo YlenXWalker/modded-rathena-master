@@ -3,8 +3,10 @@
 
 #include "database.hpp"
 
+#include <filesystem>
 #include <iostream>
 #include <sstream>
+#include <system_error>
 
 #include "malloc.hpp"
 #include "showmsg.hpp"
@@ -89,7 +91,11 @@ bool YamlDatabase::reload(){
 	return this->load();
 }
 
-bool YamlDatabase::load(const std::string& path) {
+bool YamlDatabase::load( const std::string& path, uint32 depth ){
+	if( this->strictLoading() && depth > 16 ){
+		ShowError( "Import nesting limit reached in '%s'. Check for a database import cycle.\n", path.c_str() );
+		return false;
+	}
 	ShowStatus("Loading '" CL_WHITE "%s" CL_RESET "'..." CL_CLL "\r", path.c_str());
 	FILE* f = fopen(path.c_str(), "r");
 	if (f == nullptr) {
@@ -130,30 +136,36 @@ bool YamlDatabase::load(const std::string& path) {
 	const ryml::NodeRef& header = tree["Header"];
 
 	if( this->nodeExists( header, "Clear" ) ){
-		bool clear;
-
-		if( this->asBool( header, "Clear", clear ) && clear ){
-			this->clear();
+		bool clear = false;
+		if( this->asBool( header, "Clear", clear ) ){
+			if( clear ){
+				this->clear();
+			}
+		}else if( this->strictLoading() ){
+			aFree( buf );
+			return false;
 		}
 	}
 
-	this->parse( tree );
-
-	this->parseImports( tree );
+	const bool success = this->parse( tree ) && this->parseImports( tree, depth );
 
 	aFree(buf);
-	return true;
+	return success;
 }
 
 void YamlDatabase::loadingFinished(){
 	// Does nothing by default, just for hooking
 }
 
-void YamlDatabase::parse( const ryml::Tree& tree ){
+bool YamlDatabase::parse( const ryml::Tree& tree ){
 	uint64 count = 0;
 
 	if( this->nodeExists( tree.rootref(), "Body" ) ){
 		const ryml::NodeRef& bodyNode = tree["Body"];
+		if( this->strictLoading() && !bodyNode.is_seq() ){
+			this->invalidWarning( bodyNode, "Body must be a sequence.\n" );
+			return false;
+		}
 		size_t childNodesCount = bodyNode.num_children();
 		const char* fileName = this->currentFile.c_str();
 #ifdef DEBUG
@@ -163,7 +175,11 @@ void YamlDatabase::parse( const ryml::Tree& tree ){
 		ShowStatus("Loading '" CL_WHITE "%" PRIdPTR CL_RESET "' entries in '" CL_WHITE "%s" CL_RESET "'\n", childNodesCount, fileName);
 
 		for( const ryml::NodeRef &node : bodyNode ){
-			count += this->parseBodyNode( node );
+			const uint64 loaded = this->parseBodyNode( node );
+			if( loaded == 0 && this->strictLoading() ){
+				return false;
+			}
+			count += loaded;
 #ifdef DETAILED_LOADING_OUTPUT
 			ShowStatus( "Loading [%" PRIdPTR "/%" PRIdPTR "] entries from '" CL_WHITE "%s" CL_RESET "'" CL_CLL "\r", ++childNodesProgressed, childNodesCount, fileName );
 #endif
@@ -171,19 +187,31 @@ void YamlDatabase::parse( const ryml::Tree& tree ){
 
 		ShowStatus( "Done reading '" CL_WHITE "%" PRIu64 CL_RESET "' entries in '" CL_WHITE "%s" CL_RESET "'" CL_CLL "\n", count, fileName );
 	}
+	return true;
 }
 
-void YamlDatabase::parseImports( const ryml::Tree& rootNode ){
+bool YamlDatabase::parseImports( const ryml::Tree& rootNode, uint32 depth ){
 	if( this->nodeExists( rootNode.rootref(), "Footer" ) ){
 		const ryml::NodeRef& footerNode = rootNode["Footer"];
+		if( this->strictLoading() && !footerNode.is_map() ){
+			this->invalidWarning( footerNode, "Footer must be a mapping.\n" );
+			return false;
+		}
 
 		if( this->nodeExists( footerNode, "Imports") ){
 			const ryml::NodeRef& importsNode = footerNode["Imports"];
+			if( this->strictLoading() && !importsNode.is_seq() ){
+				this->invalidWarning( importsNode, "Imports must be a sequence.\n" );
+				return false;
+			}
 
 			for( const ryml::NodeRef &node : importsNode ){
 				std::string importFile;
 
 				if( !this->asString( node, "Path", importFile ) ){
+					if( this->strictLoading() ){
+						return false;
+					}
 					continue;
 				}
 
@@ -191,6 +219,9 @@ void YamlDatabase::parseImports( const ryml::Tree& rootNode ){
 					std::string mode;
 
 					if( !this->asString( node, "Mode", mode ) ){
+						if( this->strictLoading() ){
+							return false;
+						}
 						continue;
 					}
 
@@ -215,16 +246,34 @@ void YamlDatabase::parseImports( const ryml::Tree& rootNode ){
 				if (this->nodeExists(node, "Generator")) {
 					bool isGenerator;
 					if (!this->asBool(node, "Generator", isGenerator)) {
+						if( this->strictLoading() ){
+							return false;
+						}
 						continue;
 					}
 					if (!(shouldLoadGenerator && isGenerator))
 						continue; // skip import
 				}
 
-				this->load( importFile );
+				if( this->strictLoading() && this->nodeExists( node, "Optional" ) ){
+					bool optional = false;
+					if( !this->asBool( node, "Optional", optional ) ){
+						return false;
+					}
+					if( optional ){
+						std::error_code error;
+						if( !std::filesystem::exists( importFile, error ) && !error ){
+							continue;
+						}
+					}
+				}
+				if( !this->load( importFile, depth + 1 ) && this->strictLoading() ){
+					return false;
+				}
 			}
 		}
 	}
+	return true;
 }
 
 template <typename R> bool YamlDatabase::asType( const ryml::NodeRef& node, const std::string& name, R& out ){

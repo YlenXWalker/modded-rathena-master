@@ -46,6 +46,7 @@
 #include "homunculus.hpp"
 #include "instance.hpp"
 #include "intif.hpp"
+#include "item_color.hpp"
 #include "itemdb.hpp" // MAX_ITEMGROUP
 #include "log.hpp"
 #include "map.hpp"
@@ -2237,6 +2238,7 @@ bool pc_authok(map_session_data *sd, uint32 login_id2, time_t expiration_time, i
 
 	clif_inventory_expansion_info( sd );
 	clif_authok(sd);
+	clif_item_color_list( sd );
 	clif_extended_name( sd, sd, SELF );
 
 	//Prevent S. Novices from getting the no-death bonus just yet. [Skotlex]

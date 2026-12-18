@@ -36,6 +36,7 @@
 #include "homunculus.hpp"
 #include "instance.hpp"
 #include "intif.hpp"
+#include "item_color.hpp"
 #include "itemdb.hpp" // MAX_ITEMGROUP
 #include "cashshop.hpp"
 #include "log.hpp"
@@ -11483,6 +11484,19 @@ ACMD_FUNC(macrochecker){
 	return 0;
 }
 
+ACMD_FUNC(itemcolorreload){
+	nullpo_retr( -1, sd );
+	if( !do_reload_item_color() ){
+		clif_displaymessage( fd, "Item color reload rejected; the previous table remains active." );
+		return -1;
+	}
+
+	clif_item_color_list_all();
+	clif_displaymessage( fd, "Item color databases reloaded." );
+
+	return 0;
+}
+
 ACMD_FUNC(namecolor){
 	nullpo_retr(-1, sd);
 
@@ -11649,6 +11663,7 @@ void atcommand_basecommands(void) {
 		ACMD_DEF(recallall),
 		ACMD_DEFR(reload,ATCMD_NOSCRIPT),
 		ACMD_DEF(reloaditemdb),
+		ACMD_DEF(itemcolorreload),
 		ACMD_DEF(namecolor),
 		ACMD_DEF(reloadcashdb),
 		ACMD_DEF(reloadmobdb),

@@ -26,14 +26,17 @@ private:
 	bool shouldLoadGenerator{false};
 
 	bool verifyCompatibility( const ryml::Tree& rootNode );
-	bool load( const std::string& path );
-	void parse( const ryml::Tree& rootNode );
-	void parseImports( const ryml::Tree& rootNode );
+	bool load( const std::string& path, uint32 depth = 0 );
+	bool parse( const ryml::Tree& rootNode );
+	bool parseImports( const ryml::Tree& rootNode, uint32 depth );
 	template <typename R> bool asType( const ryml::NodeRef& node, const std::string& name, R& out );
 
 // These should be visible/usable by the implementation provider
 protected:
 	ryml::Parser parser;
+
+	// Opt in when a failed file, row or import must reject the entire load.
+	virtual bool strictLoading() const { return false; }
 
 	// Helper functions
 	bool nodeExists( const ryml::NodeRef& node, const std::string& name );

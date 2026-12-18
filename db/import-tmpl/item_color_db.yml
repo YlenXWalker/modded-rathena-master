@@ -1,0 +1,43 @@
+# This file is a part of rAthena.
+#   Copyright(C) 2021 rAthena Development Team
+#   https://rathena.org - https://github.com/rathena
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <http://www.gnu.org/licenses/>.
+#
+###########################################################################
+# Item Color Database
+###########################################################################
+#
+# Credits: Louis T Steinhil Development Team - https://github.com/YlenXWalker
+#
+# Item Color Settings
+#
+###########################################################################
+# - ItemId                  Existing item database ID used by ICL2. (Alias: ItemID; default: none)
+#   ItemName                Exact client display name, 1–127 bytes. (Alias: Item; default: none)
+#   Color                   Required RGB value, decimal or 0xRRGGBB, from 0 to 0xFFFFFF.
+#
+# Specify ItemId, ItemName, or both. A name may not start with _GRADE_ or
+# contain NUL. No client display name is inferred from the server item database.
+# Later IDs or explicit legacy names replace earlier matches. Header.Clear can
+# replace the preceding entries. Version 1 name-only files remain supported.
+###########################################################################
+
+Header:
+  Type: ITEM_COLOR_DB
+  Version: 2
+
+Body:
+  - ItemId: 1201 # Knife; replace this example with your own entries.
+    Color: 0x00FF00

@@ -783,6 +783,7 @@ struct Battle_Config
 	int32 hide_cloaked_units;
 	int32 oridecon_research_fix;
 
+	int32 feature_custom_item_color_packet;
 	int32 feature_custom_name_color_packet;
 
 #include <custom/battle_config_struct.inc>

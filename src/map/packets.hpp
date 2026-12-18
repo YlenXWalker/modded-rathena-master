@@ -2214,6 +2214,15 @@ struct PACKET_ZC_UI_ACTION {
 } __attribute__((packed));
 DEFINE_PACKET_HEADER(ZC_UI_ACTION, 0x0af0);
 
+/// Item color snapshot. Name records are followed by optional typed ICL2 records.
+struct PACKET_ZC_ITEM_COLOR_LIST {
+	uint16 packetType;
+	uint16 packetLength;
+	uint32 count; ///< Legacy name-record count, not the ICL2 record count.
+} __attribute__((packed));
+DEFINE_PACKET_HEADER(ZC_ITEM_COLOR_LIST, 0x0bdd);
+static_assert( sizeof( PACKET_ZC_ITEM_COLOR_LIST ) == 8 );
+
 /// Extended name and player color metadata, independent of the native name width.
 struct PACKET_ZC_EXT_NAME {
 	uint16 packetType;

@@ -182,6 +182,9 @@
     <ClInclude Include="intif.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="item_color.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="itemdb.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -314,6 +317,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="intif.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="item_color.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="itemdb.cpp">

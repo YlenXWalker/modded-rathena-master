@@ -8910,6 +8910,7 @@ static const struct _battle_data {
 	{ "hide_cloaked_units",                 &battle_config.hide_cloaked_units,              0,      0,      BL_ALL,         },
 	{ "oridecon_research_fix",              &battle_config.oridecon_research_fix,           0,      0,      1,              },
 
+	{ "feature.custom_item_color_packet", &battle_config.feature_custom_item_color_packet, 0, 0, 1 },
 	{ "feature.custom_name_color_packet", &battle_config.feature_custom_name_color_packet, 0, 0, 1 },
 
 #include <custom/battle_config_init.inc>

@@ -47,6 +47,7 @@
 #include "homunculus.hpp"
 #include "instance.hpp"
 #include "intif.hpp"
+#include "item_color.hpp"
 #include "itemdb.hpp"
 #include "log.hpp"
 #include "mail.hpp"
@@ -27870,6 +27871,23 @@ BUILDIN_FUNC(mesemotion){
 #endif
 }
 
+BUILDIN_FUNC(itemcolorreload){
+	if( !do_reload_item_color() ){
+		return SCRIPT_CMD_FAILURE;
+	}
+	clif_item_color_list_all();
+	return SCRIPT_CMD_SUCCESS;
+}
+
+BUILDIN_FUNC(setitemcolor){
+	const char* name = script_getstr( st, 2 );
+	const int64 color = script_getnum( st, 3 );
+	if( color < 0 || color > 0x00FFFFFF || !item_color_set( name, static_cast<uint32>( color ) ) ){
+		return SCRIPT_CMD_FAILURE;
+	}
+	return SCRIPT_CMD_SUCCESS;
+}
+
 static bool buildin_namecolor_parse( script_state* st, int32 loc, uint32& color ){
 	if( script_isstring( st, loc ) ){
 		const char* input = script_getstr( st, loc );
@@ -28739,6 +28757,8 @@ struct script_function buildin_func[] = {
 	BUILDIN_DEF(meshyperlink, "ss"),
 	BUILDIN_DEF(mesemotion,"i"),
 
+	BUILDIN_DEF(itemcolorreload, ""),
+	BUILDIN_DEF(setitemcolor, "si"),
 	BUILDIN_DEF(setnamecolor, "v?"),
 	BUILDIN_DEF(getnamecolor, "?"),
 	BUILDIN_DEF(setnpcdisplayname, "ss"),
