@@ -35,11 +35,11 @@
 
 /// Received packet Lengths from inter-server
 static const int32 packet_len_table[] = {
-	-1,-1,27,-1, -1, 0,37,-1, 10+NAME_LENGTH,-1, 0, 0,  0, 0,  0, 0, //0x3800-0x380f
+	-1,-1,3+NAME_LENGTH,-1, -1, 0,13+NAME_LENGTH,-1, 10+ACCOUNT_NAME_LENGTH,-1, 0, 0,  0, 0,  0, 0, //0x3800-0x380f
 	 0, 0, 0, 0,  0, 0, 0, 0, -1,11, 0, 0,  0, 0,  0, 0, //0x3810
-	39,-1,15,15, 15+NAME_LENGTH,17+MAP_NAME_LENGTH_EXT, 7,-1,  0, 0, 0, 0,  0, 0,  0, 0, //0x3820
-	10,-1,15, 0, 79,19, 7,-1,  0,-1,-1,-1, 14,67,186,-1, //0x3830
-	-1,10, 0,18,  0, 0, 0, 0, -1,75,-1,11, 11,-1, 38, 0, //0x3840
+	15+NAME_LENGTH,-1,15,15, 15+NAME_LENGTH,17+MAP_NAME_LENGTH_EXT, 7,-1,  0, 0, 0, 0,  0, 0,  0, 0, //0x3820
+	10,-1,15, 0, 55+NAME_LENGTH,19, 7,-1,  0,-1,-1,-1, 14,19+2*NAME_LENGTH,186,-1, //0x3830
+	-1,10, 0,18,  0, 0, 0, 0, -1,11+NAME_LENGTH+MAIL_TITLE_LENGTH,-1,11, 11,-1, 14+NAME_LENGTH, 0, //0x3840
 	-1,-1, 7, 7,  7,11, 8,-1,  0, 0, 0, 0,  0, 0,  0, 0, //0x3850  Auctions [Zephyrus] itembound[Akinari]
 	-1, 7,-1, 7, 14, 0, 0, 0,  0, 0, 0, 0,  0, 0,  0, 0, //0x3860  Quests [Kevin] [Inkfish] / Achievements [Aleos]
 	-1, 3, 3, 0,  0, 0, 0, 0,  0, 0, 0, 0, -1, 3,  3, 0, //0x3870  Mercenaries [Zephyrus] / Elemental [pakpil]
@@ -596,9 +596,9 @@ int32 intif_create_party(struct party_member *member,char *name,int32 item,int32
 	WFIFOW(inter_fd,0) = 0x3020;
 	WFIFOW(inter_fd,2) = 6+NAME_LENGTH+sizeof(struct party_member);
 	safestrncpy(WFIFOCP(inter_fd,4),name, NAME_LENGTH);
-	WFIFOB(inter_fd,28)= item;
-	WFIFOB(inter_fd,29)= item2;
-	memcpy(WFIFOP(inter_fd,30), member, sizeof(struct party_member));
+	WFIFOB(inter_fd,4+NAME_LENGTH)= item;
+	WFIFOB(inter_fd,5+NAME_LENGTH)= item2;
+	memcpy(WFIFOP(inter_fd,6+NAME_LENGTH), member, sizeof(struct party_member));
 	WFIFOSET(inter_fd,WFIFOW(inter_fd, 2));
 	return 1;
 }
@@ -1321,12 +1321,12 @@ int32 intif_parse_WisMessage(int32 fd)
 int32 intif_parse_WisEnd(int32 fd)
 {
 	if (battle_config.etc_log)
-		ShowInfo("intif_parse_wisend: player: %s, flag: %d\n", RFIFOP(fd,2), RFIFOB(fd,26)); // flag: 0: success to send wisper, 1: target character is not loged in?, 2: ignored by target
+		ShowInfo("intif_parse_wisend: player: %s, flag: %d\n", RFIFOP(fd,2), RFIFOB(fd,2+NAME_LENGTH)); // flag: 0: success to send wisper, 1: target character is not loged in?, 2: ignored by target
 
 	map_session_data* sd = map_nick2sd( RFIFOCP( fd, 2 ), false );
 
 	if (sd != nullptr) {
-		uint8 result = RFIFOB( fd, 26 );
+		uint8 result = RFIFOB( fd, 2 + NAME_LENGTH );
 
 		if ( result >= ACKWHISPER_SUCCESS && result <= ACKWHISPER_ALL_IGNORED )
 			clif_wis_end( *sd, static_cast<e_ack_whisper>(result) );
@@ -1813,7 +1813,7 @@ int32 intif_parse_GuildSkillUp(int32 fd)
  */
 int32 intif_parse_GuildAlliance(int32 fd)
 {
-	guild_allianceack(RFIFOL(fd,2),RFIFOL(fd,6),RFIFOL(fd,10),RFIFOL(fd,14),RFIFOB(fd,18),RFIFOCP(fd,19),RFIFOCP(fd,43));
+	guild_allianceack(RFIFOL(fd,2),RFIFOL(fd,6),RFIFOL(fd,10),RFIFOL(fd,14),RFIFOB(fd,18),RFIFOCP(fd,19),RFIFOCP(fd,19+NAME_LENGTH));
 	return 1;
 }
 
@@ -2636,7 +2636,7 @@ static void intif_parse_Mail_new(int32 fd)
 	map_session_data *sd = map_charid2sd(RFIFOL(fd,2));
 	int32 mail_id = RFIFOL(fd,6);
 	const char* sender_name = RFIFOCP(fd,10);
-	const char* title = RFIFOCP(fd,34);
+	const char* title = RFIFOCP(fd, 10 + NAME_LENGTH);
 
 	if( sd == nullptr )
 		return;
@@ -2645,7 +2645,7 @@ static void intif_parse_Mail_new(int32 fd)
 	clif_Mail_new(sd, mail_id, sender_name, title);
 #if PACKETVER >= 20150513
 	// Make sure the window gets refreshed when its open
-	intif_Mail_requestinbox(sd->status.char_id, 1, static_cast<mail_inbox_type>(RFIFOB(fd,74)));
+	intif_Mail_requestinbox(sd->status.char_id, 1, static_cast<mail_inbox_type>(RFIFOB(fd, 10 + NAME_LENGTH + MAIL_TITLE_LENGTH)));
 #endif
 }
 
@@ -3225,10 +3225,10 @@ int32 intif_request_accinfo( int32 u_fd, int32 aid, int32 group_lv, char* query 
  * @param fd : char-serv link
  */
 void intif_parse_accinfo_ack( int32 fd ) {
-	char acc_name[NAME_LENGTH];
+	char acc_name[ACCOUNT_NAME_LENGTH];
 	int32 u_fd = RFIFOL(fd,2);
 	int32 acc_id = RFIFOL(fd,6);
-	safestrncpy(acc_name, RFIFOCP(fd,10), NAME_LENGTH);
+	safestrncpy(acc_name, RFIFOCP(fd,10), sizeof( acc_name ));
 	clif_account_name(u_fd, acc_id, acc_name);
 }
 

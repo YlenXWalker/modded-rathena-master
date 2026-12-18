@@ -8,7 +8,7 @@
 
 #include <common/cbasetypes.hpp>
 #include <common/core.hpp>
-#include <common/mmo.hpp> // NAME_LENGTH,SEX_*
+#include <common/mmo.hpp> // ACCOUNT_NAME_LENGTH,SEX_*
 #include <common/timer.hpp>
 #include <config/core.hpp>
 
@@ -41,7 +41,7 @@ struct login_session_data {
 	uint32 login_id2;
 	char sex;			/// 'F','M','S'
 
-	char userid[NAME_LENGTH];	/// account name
+	char userid[ACCOUNT_NAME_LENGTH];	/// account name
 	char passwd[PASSWD_LENGTH]; // 23+1 for plaintext, 32+1 for md5-ed passwords
 	int32 passwdenc;			/// was the passwd transmited encrypted or clear ?
 	char md5key[20];		/// md5 key of session (each connection could be encrypted with a md5 key)

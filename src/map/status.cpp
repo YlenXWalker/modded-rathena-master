@@ -8939,16 +8939,18 @@ const char* status_get_name( const block_list& bl ){
 		case BL_HOM:
 			return static_cast<const homun_data&>( bl ).homunculus.name;
 
-		case BL_MER:
-			// They only have database names which are global, not specific to GID.
-			return static_cast<const s_mercenary_data&>( bl ).db->name.c_str();
+		case BL_MER: {
+			const auto& companion = static_cast<const s_mercenary_data&>( bl );
+			return companion.mercenary.name[0] != '\0' ? companion.mercenary.name : companion.db->name.c_str();
+		}
 
 		case BL_NPC:
 			return static_cast<const npc_data&>( bl ).name;
 
-		case BL_ELEM:
-			// They only have database names which are global, not specific to GID.
-			return static_cast<const s_elemental_data&>( bl ).db->name.c_str();
+		case BL_ELEM: {
+			const auto& companion = static_cast<const s_elemental_data&>( bl );
+			return companion.elemental.name[0] != '\0' ? companion.elemental.name : companion.db->name.c_str();
+		}
 	}
 
 	return "Unknown";

@@ -171,9 +171,11 @@ struct PACKET_ZC_ACK_GUILDSTORAGE_LOG_sub{
 	uint16 itemType;
 	struct EQUIPSLOTINFO slot;
 	char name[NAME_LENGTH];
-	char time[NAME_LENGTH];
+	char time[CLIENT_TIMESTAMP_LENGTH];
 	uint8 attribute;
 } __attribute__((packed));
+
+static_assert( sizeof( PACKET_ZC_ACK_GUILDSTORAGE_LOG_sub::time ) == 24 );
 
 struct PACKET_ZC_ACK_GUILDSTORAGE_LOG{
 	int16 packetType;
@@ -507,9 +509,10 @@ struct PACKET_ZC_BOSS_INFO{
 	uint16 minMinutes;
 	uint16 maxHours;
 	uint16 maxMinutes;
-	char name[51];
+	char name[COMMUNITY_EXTENDED_NAMES ? NAME_LENGTH : 51];
 } __attribute__((packed));
 DEFINE_PACKET_HEADER(ZC_BOSS_INFO, 0x293)
+static_assert( sizeof( PACKET_ZC_BOSS_INFO ) == ( COMMUNITY_EXTENDED_NAMES ? 147 : 70 ) );
 
 struct PACKET_CZ_INVENTORY_TAB{
 	int16 packetType;
@@ -848,7 +851,7 @@ struct PACKET_ZC_ACK_CHANGE_GUILD_POSITIONINFO_sub {
 	int32 mode;
 	int32 ranking;
 	int32 payRate;
-	char posName[NAME_LENGTH];
+	char posName[GUILD_POSITION_NAME_LENGTH];
 } __attribute__((packed));
 
 struct PACKET_ZC_ACK_CHANGE_GUILD_POSITIONINFO {
@@ -2094,9 +2097,10 @@ DEFINE_PACKET_HEADER(CZ_ALLY_CHAT, 0xbdd);
 
 struct PACKET_CZ_REQ_REPORT_USER{
 	int16 packetType;
-	uint8 unknown[135];
+	uint8 report[111 + NAME_LENGTH];
 } __attribute__((packed));
 DEFINE_PACKET_HEADER(CZ_REQ_REPORT_USER, 0xbe2);
+static_assert( sizeof( PACKET_CZ_REQ_REPORT_USER ) == ( COMMUNITY_EXTENDED_NAMES ? 241 : 137 ) );
 
 struct PACKET_CZ_QUEST_STATUS_REQ{
 	int16 packetType;

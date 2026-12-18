@@ -54,9 +54,9 @@ CREATE TABLE IF NOT EXISTS `achievement` (
 CREATE TABLE IF NOT EXISTS `auction` (
   `auction_id` bigint(20) unsigned NOT NULL auto_increment,
   `seller_id` int(11) unsigned NOT NULL default '0',
-  `seller_name` varchar(30) NOT NULL default '',
+  `seller_name` varchar(127) NOT NULL default '',
   `buyer_id` int(11) unsigned NOT NULL default '0',
-  `buyer_name` varchar(30) NOT NULL default '',
+  `buyer_name` varchar(127) NOT NULL default '',
   `price` int(11) unsigned NOT NULL default '0',
   `buynow` int(11) unsigned NOT NULL default '0',
   `hours` smallint(6) NOT NULL default '0',
@@ -210,7 +210,7 @@ CREATE TABLE IF NOT EXISTS `char` (
   `char_id` int(11) unsigned NOT NULL auto_increment,
   `account_id` int(11) unsigned NOT NULL default '0',
   `char_num` tinyint(1) NOT NULL default '0',
-  `name` varchar(30) NOT NULL DEFAULT '',
+  `name` varchar(127) NOT NULL DEFAULT '',
   `name_color` int(11) unsigned NOT NULL DEFAULT '0',
   `class` smallint(6) unsigned NOT NULL default '0',
   `base_level` smallint(6) unsigned NOT NULL default '1',
@@ -332,7 +332,7 @@ CREATE TABLE IF NOT EXISTS `charlog` (
   `char_msg` varchar(255) NOT NULL default 'char select',
   `account_id` int(11) unsigned NOT NULL default '0',
   `char_num` tinyint(4) NOT NULL default '0',
-  `name` varchar(23) NOT NULL default '',
+  `name` varchar(127) NOT NULL default '',
   `str` int(11) unsigned NOT NULL default '0',
   `agi` int(11) unsigned NOT NULL default '0',
   `vit` int(11) unsigned NOT NULL default '0',
@@ -398,6 +398,7 @@ INSERT INTO `clan_alliance` VALUES ('4', '1', '2', 'Arcwand Clan');
 --
 
 CREATE TABLE IF NOT EXISTS `elemental` (
+  `name` varchar(127) NOT NULL DEFAULT '',
   `ele_id` int(11) unsigned NOT NULL auto_increment,
   `char_id` int(11) unsigned NOT NULL,
   `class` mediumint(9) unsigned NOT NULL default '0',
@@ -460,9 +461,9 @@ CREATE TABLE IF NOT EXISTS `global_acc_reg_str` (
 
 CREATE TABLE IF NOT EXISTS `guild` (
   `guild_id` int(11) unsigned NOT NULL auto_increment,
-  `name` varchar(24) NOT NULL default '',
+  `name` varchar(127) NOT NULL default '',
   `char_id` int(11) unsigned NOT NULL default '0',
-  `master` varchar(24) NOT NULL default '',
+  `master` varchar(127) NOT NULL default '',
   `guild_lv` tinyint(6) unsigned NOT NULL default '0',
   `connect_member` tinyint(6) unsigned NOT NULL default '0',
   `max_member` tinyint(6) unsigned NOT NULL default '0',
@@ -489,7 +490,7 @@ CREATE TABLE IF NOT EXISTS `guild_alliance` (
   `guild_id` int(11) unsigned NOT NULL default '0',
   `opposition` int(11) unsigned NOT NULL default '0',
   `alliance_id` int(11) unsigned NOT NULL default '0',
-  `name` varchar(24) NOT NULL default '',
+  `name` varchar(127) NOT NULL default '',
   PRIMARY KEY  (`guild_id`,`alliance_id`),
   KEY `alliance_id` (`alliance_id`)
 ) ENGINE=MyISAM;
@@ -528,7 +529,7 @@ CREATE TABLE IF NOT EXISTS `guild_castle` (
 CREATE TABLE IF NOT EXISTS `guild_expulsion` (
   `guild_id` int(11) unsigned NOT NULL default '0',
   `account_id` int(11) unsigned NOT NULL default '0',
-  `name` varchar(24) NOT NULL default '',
+  `name` varchar(127) NOT NULL default '',
   `mes` varchar(40) NOT NULL default '',
   `char_id` int(11) unsigned NOT NULL default '0',
   PRIMARY KEY  (`guild_id`,`name`)
@@ -620,7 +621,7 @@ CREATE TABLE IF NOT EXISTS `guild_storage_log` (
   `guild_id` int(11) unsigned NOT NULL default '0',
   `time` datetime NOT NULL,
   `char_id` int(11) NOT NULL default '0',
-  `name` varchar(24) NOT NULL default '',
+  `name` varchar(127) NOT NULL default '',
   `nameid` int(10) unsigned NOT NULL default '0',
   `amount` int(11) NOT NULL default '1',
   `identify` smallint(6) NOT NULL default '0',
@@ -662,7 +663,7 @@ CREATE TABLE IF NOT EXISTS `homunculus` (
   `char_id` int(11) unsigned NOT NULL,
   `class` mediumint(9) unsigned NOT NULL default '0',
   `prev_class` mediumint(9) NOT NULL default '0',
-  `name` varchar(24) NOT NULL default '',
+  `name` varchar(127) NOT NULL default '',
   `level` smallint(4) NOT NULL default '0',
   `exp` bigint(20) unsigned NOT NULL default '0',
   `intimacy` int(12) NOT NULL default '0',
@@ -805,9 +806,9 @@ INSERT INTO `login` (`account_id`, `userid`, `user_pass`, `sex`, `email`) VALUES
 
 CREATE TABLE IF NOT EXISTS `mail` (
   `id` bigint(20) unsigned NOT NULL auto_increment,
-  `send_name` varchar(30) NOT NULL default '',
+  `send_name` varchar(127) NOT NULL default '',
   `send_id` int(11) unsigned NOT NULL default '0',
-  `dest_name` varchar(30) NOT NULL default '',
+  `dest_name` varchar(127) NOT NULL default '',
   `dest_id` int(11) unsigned NOT NULL default '0',
   `title` varchar(45) NOT NULL default '',
   `message` varchar(500) NOT NULL default '',
@@ -902,6 +903,7 @@ CREATE TABLE IF NOT EXISTS `memo` (
 --
 
 CREATE TABLE IF NOT EXISTS `mercenary` (
+  `name` varchar(127) NOT NULL DEFAULT '',
   `mer_id` int(11) unsigned NOT NULL auto_increment,
   `char_id` int(11) unsigned NOT NULL,
   `class` mediumint(9) unsigned NOT NULL default '0',
@@ -974,7 +976,7 @@ CREATE TABLE IF NOT EXISTS `skillcooldown` (
 
 CREATE TABLE IF NOT EXISTS `party` (
   `party_id` int(11) unsigned NOT NULL auto_increment,
-  `name` varchar(24) NOT NULL default '',
+  `name` varchar(127) NOT NULL default '',
   `exp` tinyint(11) unsigned NOT NULL default '0',
   `item` tinyint(11) unsigned NOT NULL default '0',
   `leader_id` int(11) unsigned NOT NULL default '0',
@@ -990,7 +992,7 @@ CREATE TABLE IF NOT EXISTS `party_bookings` (
   `world_name` varchar(32) NOT NULL,
   `account_id` int(11) unsigned NOT NULL,
   `char_id` int(11) unsigned NOT NULL,
-  `char_name` varchar(23) NOT NULL,
+  `char_name` varchar(127) NOT NULL,
   `purpose` smallint(5) unsigned NOT NULL DEFAULT '0',
   `assist` tinyint(3) unsigned NOT NULL DEFAULT '0',
   `damagedealer` tinyint(3) unsigned NOT NULL DEFAULT '0',
@@ -1010,7 +1012,7 @@ CREATE TABLE IF NOT EXISTS `party_bookings` (
 CREATE TABLE IF NOT EXISTS `pet` (
   `pet_id` int(11) unsigned NOT NULL auto_increment,
   `class` mediumint(9) unsigned NOT NULL default '0',
-  `name` varchar(24) NOT NULL default '',
+  `name` varchar(127) NOT NULL default '',
   `account_id` int(11) unsigned NOT NULL default '0',
   `char_id` int(11) unsigned NOT NULL default '0',
   `level` smallint(4) unsigned NOT NULL default '0',

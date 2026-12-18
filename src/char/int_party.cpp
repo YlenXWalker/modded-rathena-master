@@ -364,7 +364,7 @@ int32 party_check_empty( std::shared_ptr<struct party_data> p ){
 // Create a party whether or not
 int32 mapif_party_created(int32 fd,uint32 account_id,uint32 char_id,struct party *p)
 {
-	WFIFOHEAD(fd, 39);
+	WFIFOHEAD(fd, 15 + NAME_LENGTH);
 	WFIFOW(fd,0)=0x3820;
 	WFIFOL(fd,2)=account_id;
 	WFIFOL(fd,6)=char_id;
@@ -378,7 +378,7 @@ int32 mapif_party_created(int32 fd,uint32 account_id,uint32 char_id,struct party
 		WFIFOL(fd,11)=0;
 		memset(WFIFOP(fd,15),0,NAME_LENGTH);
 	}
-	WFIFOSET(fd,39);
+	WFIFOSET(fd,15+NAME_LENGTH);
 
 	return 0;
 }
@@ -811,7 +811,7 @@ int32 mapif_parse_PartyShareLevel(int32 fd,uint32 share_lvl)
 int32 inter_party_parse_frommap(int32 fd)
 {
 	switch(RFIFOW(fd,0)) {
-	case 0x3020: mapif_parse_CreateParty(fd, RFIFOCP(fd,4), RFIFOB(fd,28), RFIFOB(fd,29), (struct party_member*)RFIFOP(fd,30)); break;
+	case 0x3020: mapif_parse_CreateParty(fd, RFIFOCP(fd,4), RFIFOB(fd,4+NAME_LENGTH), RFIFOB(fd,5+NAME_LENGTH), (struct party_member*)RFIFOP(fd,6+NAME_LENGTH)); break;
 	case 0x3021: mapif_parse_PartyInfo(fd, RFIFOL(fd,2), RFIFOL(fd,6)); break;
 	case 0x3022: mapif_parse_PartyAddMember(fd, RFIFOL(fd,4), (struct party_member*)RFIFOP(fd,8)); break;
 	case 0x3023: mapif_parse_PartyChangeOption(fd, RFIFOL(fd,2), RFIFOL(fd,6), RFIFOW(fd,10), RFIFOW(fd,12)); break;

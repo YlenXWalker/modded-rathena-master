@@ -171,17 +171,17 @@ void chmapif_sendall_playercount(int32 users){
  **/
 void chmapif_send_misc(int32 fd) {
 	uint16 offs = 5;
-	unsigned char buf[5+NAME_LENGTH+NAME_LENGTH];
+	unsigned char buf[5+SERVER_LABEL_LENGTH+SERVER_LABEL_LENGTH];
 
 	memset(buf, '\0', sizeof(buf));
 	WBUFW(buf, 0) = 0x2afb;
 	// 0 succes, 1:failure
 	WBUFB(buf, 4) = 0;
 	// Send name for wisp to player
-	safestrncpy( WBUFCP( buf, offs ), charserv_config.wisp_server_name, NAME_LENGTH );
-	offs += NAME_LENGTH;
+	safestrncpy( WBUFCP( buf, offs ), charserv_config.wisp_server_name, SERVER_LABEL_LENGTH );
+	offs += SERVER_LABEL_LENGTH;
 	safestrncpy( WBUFCP( buf, offs ), charserv_config.server_name, sizeof( charserv_config.server_name ) );
-	offs += NAME_LENGTH;
+	offs += SERVER_LABEL_LENGTH;
 
 	// Length
 	WBUFW(buf, 2) = offs;
@@ -711,11 +711,11 @@ int32 chmapif_parse_reqcharname(int32 fd){
 	if (RFIFOREST(fd) < 6)
 		return 0;
 
-	WFIFOHEAD(fd,30);
+	WFIFOHEAD(fd, 6 + NAME_LENGTH);
 	WFIFOW(fd,0) = 0x2b09;
 	WFIFOL(fd,2) = RFIFOL(fd,2);
 	char_loadName((int32)RFIFOL(fd,2), WFIFOCP(fd,6));
-	WFIFOSET(fd,30);
+	WFIFOSET(fd, 6 + NAME_LENGTH);
 
 	RFIFOSKIP(fd,6);
 	return 1;
@@ -746,24 +746,25 @@ int32 chmapif_parse_reqnewemail(int32 fd){
  * @return : 0 not enough data received, 1 success
  */
 int32 chmapif_parse_fwlog_changestatus(int32 fd){
-	if (RFIFOREST(fd) < 44)
+	if (RFIFOREST(fd) < 20 + NAME_LENGTH)
 		return 0;
 	else {
 		int32 result = 0; // 0-login-server request done, 1-player not found, 2-gm level too low, 3-login-server offline, 4-current group level > VIP group level
 		char esc_name[NAME_LENGTH*2+1];
 		char answer = true;
 		int32 aid = RFIFOL(fd,2); // account_id of who ask (-1 if server itself made this request)
-		const char* name = RFIFOCP(fd,6); // name of the target character
-		int32 operation = RFIFOW(fd,30); // type of operation @see enum chrif_req_op
+		char name[NAME_LENGTH];
+		safestrncpy( name, RFIFOCP(fd,6), sizeof( name ) ); // name of the target character
+		int32 operation = RFIFOW(fd,6 + NAME_LENGTH); // type of operation @see enum chrif_req_op
 		int32 timediff = 0;
 		int32 val1 = 0, sex = SEX_MALE;
 
 		if (operation == CHRIF_OP_LOGIN_BAN || operation == CHRIF_OP_LOGIN_VIP) {
-			timediff = RFIFOL(fd, 32);
-			val1 = RFIFOL(fd, 36);
+			timediff = RFIFOL(fd, 8 + NAME_LENGTH);
+			val1 = RFIFOL(fd, 12 + NAME_LENGTH);
 		} else if (operation == CHRIF_OP_CHANGECHARSEX)
-			sex = RFIFOB(fd, 32);
-		RFIFOSKIP(fd,44);
+			sex = RFIFOB(fd, 8 + NAME_LENGTH);
+		RFIFOSKIP(fd,20 + NAME_LENGTH);
 
 		Sql_EscapeStringLen(sql_handle, esc_name, name, strnlen(name, NAME_LENGTH));
 		if( SQL_ERROR == Sql_Query(sql_handle, "SELECT `account_id`, `char_id` FROM `%s` WHERE `name` = '%s'", schema_config.char_db, esc_name) )
@@ -839,13 +840,13 @@ int32 chmapif_parse_fwlog_changestatus(int32 fd){
 
 		// send answer if a player asks, not if the server asks
 		if( aid != -1 && answer) { // Don't send answer for changesex/changecharsex
-			WFIFOHEAD(fd,34);
+			WFIFOHEAD(fd,10 + NAME_LENGTH);
 			WFIFOW(fd, 0) = 0x2b0f;
 			WFIFOL(fd, 2) = aid;
 			safestrncpy(WFIFOCP(fd,6), name, NAME_LENGTH);
-			WFIFOW(fd,30) = operation;
-			WFIFOW(fd,32) = result;
-			WFIFOSET(fd,34);
+			WFIFOW(fd,6 + NAME_LENGTH) = operation;
+			WFIFOW(fd,8 + NAME_LENGTH) = result;
+			WFIFOSET(fd,10 + NAME_LENGTH);
 		}
 	}
 	return 1;

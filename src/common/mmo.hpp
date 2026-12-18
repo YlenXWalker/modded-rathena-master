@@ -151,12 +151,35 @@ const t_itemid WEDDING_RING_F = 2635;
 
 //For character names, title names, guilds, maps, etc.
 //Includes null-terminator as it is the length of the array.
-#define NAME_LENGTH (23 + 1)
+#define ACCOUNT_NAME_LENGTH (23 + 1)
+#define CLIENT_RESOURCE_NAME_LENGTH (23 + 1) // Fixed sound/resource identifier, not an entity name.
+#define CLIENT_TIMESTAMP_LENGTH (23 + 1) // Fixed client timestamp text field.
+#define CLIENT_SKILL_NAME_LENGTH (23 + 1) // Fixed client skill identifier field, including the null terminator.
+// Extended identities: 127 encoded bytes plus NUL. Keep protocol tokens and
+// non-identity labels independent; changing these requires matching client adapters.
+#if COMMUNITY_EXTENDED_NAMES
+#define CHARACTER_NAME_LENGTH (127 + 1)
+#define CHARACTER_NAME_SCAN_WIDTH "127"
+#else
+#define CHARACTER_NAME_LENGTH (23 + 1)
+#define CHARACTER_NAME_SCAN_WIDTH "23"
+#endif
+#define MERCENARY_NAME_LENGTH CHARACTER_NAME_LENGTH
+#define ELEMENTAL_NAME_LENGTH CHARACTER_NAME_LENGTH
+#define SERVER_LABEL_LENGTH (23 + 1) // Char-server name and system whisper alias.
+#define BATTLEGROUND_NAME_LENGTH (23 + 1)
+#define CLAN_NAME_LENGTH (23 + 1)
+#define GUILD_POSITION_NAME_LENGTH (23 + 1)
+#define SCRIPT_LABEL_LENGTH 24 // Content bytes; label buffers add their own NUL.
+#define SCRIPT_TOKEN_LENGTH (23 + 1)
+// Compatibility spelling for canonical identity consumers, not arbitrary strings.
+#define NAME_LENGTH CHARACTER_NAME_LENGTH
 #define PASSWD_LENGTH (32 + 1)
-//NPC names can be longer than it's displayed on client (NAME_LENGTH).
+// NPC script identifiers have always had their own limit.
 #define NPC_NAME_LENGTH 50
-// <NPC_NAME_LENGTH> for npc name + 2 for a "::" + <NAME_LENGTH> for label + 1 for EOS
-#define EVENT_NAME_LENGTH ( NPC_NAME_LENGTH + 2 + NAME_LENGTH + 1 )
+#define NPC_DISPLAY_NAME_LENGTH ( COMMUNITY_EXTENDED_NAMES ? CHARACTER_NAME_LENGTH : NPC_NAME_LENGTH + 1 )
+// <NPC name> + "::" + <event label> + terminating NUL.
+#define EVENT_NAME_LENGTH ( NPC_NAME_LENGTH + 2 + SCRIPT_LABEL_LENGTH + 1 )
 //For item names, which tend to have much longer names.
 #define ITEM_NAME_LENGTH 50
 //For Map Names, which the client considers to be 16 in length including the .gat extension
@@ -526,6 +549,7 @@ struct s_homunculus {	//[orn]
 };
 
 struct s_mercenary {
+	char name[MERCENARY_NAME_LENGTH]; // Empty uses the companion class name.
 	int32 mercenary_id;
 	uint32 char_id;
 	int16 class_;
@@ -536,6 +560,7 @@ struct s_mercenary {
 };
 
 struct s_elemental {
+	char name[ELEMENTAL_NAME_LENGTH]; // Empty uses the companion class name.
 	int32 elemental_id;
 	uint32 char_id;
 	int16 class_;
@@ -592,6 +617,7 @@ struct mmo_charstatus {
 	uint8 body_direction;
 
 	char name[NAME_LENGTH];
+	uint32 name_color; ///< RGB 0x00RRGGBB, zero for the default name color.
 	uint32 base_level,job_level;
 	uint16 str,agi,vit,int_,dex,luk;
 	uint16 pow,sta,wis,spl,con,crt;
@@ -613,7 +639,6 @@ struct mmo_charstatus {
 	bool show_equip, disable_call;
 	bool disable_partyinvite;
 	bool disable_showcostumes;
-	uint32 name_color; ///< RGB 0x00RRGGBB, zero for the default name color.
 	int16 rename;
 
 	time_t delete_date;
@@ -729,7 +754,7 @@ struct guild_member {
 };
 
 struct guild_position {
-	char name[NAME_LENGTH];
+	char name[GUILD_POSITION_NAME_LENGTH];
 	int32 mode;
 	int32 exp_mode;
 	unsigned char modified;
@@ -1158,13 +1183,13 @@ enum e_rank {
 struct clan_alliance {
 	int32 opposition;
 	int32 clan_id;
-	char name[NAME_LENGTH];
+	char name[CLAN_NAME_LENGTH];
 };
 
 struct clan{
 	int32 id;
-	char name[NAME_LENGTH];
-	char master[NAME_LENGTH];
+	char name[CLAN_NAME_LENGTH];
+	char master[CLAN_NAME_LENGTH];
 	char map[MAP_NAME_LENGTH_EXT];
 	int16 max_member, connect_member;
 	map_session_data *members[MAX_CLAN];

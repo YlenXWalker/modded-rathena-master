@@ -1227,7 +1227,7 @@ static int32 npc_event_export(npc_data *nd, int32 i)
 		}
 
 		// NPC:<name> the prefix uses 4 characters
-		if( !strncasecmp( lname, script_config.onwhisper_event_name, NAME_LENGTH ) && strlen(nd->exname) > ( NAME_LENGTH - 4 ) ){
+		if( !strncasecmp( lname, script_config.onwhisper_event_name, SCRIPT_LABEL_LENGTH ) && strlen(nd->exname) > ( NAME_LENGTH - 4 ) ){
 			// The client only allows that many character so that NPC could not be whispered by unmodified clients
 			ShowWarning( "Whisper event in npc '" CL_WHITE "%s" CL_RESET "' was ignored, because it's name is too long.\n", nd->exname );
 			return 0;
@@ -2950,8 +2950,8 @@ e_purchase_result npc_buylist( map_session_data* sd, std::vector<s_npc_buy_list>
 static int32 npc_selllist_sub(map_session_data* sd, int32 list_length, const PACKET_CZ_PC_SELL_ITEMLIST_sub* item_list, npc_data* nd)
 {
 	char npc_ev[EVENT_NAME_LENGTH];
-	char card_slot[NAME_LENGTH];
-	char option_id[NAME_LENGTH], option_val[NAME_LENGTH], option_param[NAME_LENGTH];
+	char card_slot[SCRIPT_TOKEN_LENGTH];
+	char option_id[SCRIPT_TOKEN_LENGTH], option_val[SCRIPT_TOKEN_LENGTH], option_param[SCRIPT_TOKEN_LENGTH];
 	int32 i, j;
 	int32 key_nameid = 0;
 	int32 key_amount = 0;
@@ -3670,32 +3670,28 @@ static void npc_parsename(npc_data* nd, const char* name, const char* start, con
 	npc_data* dnd;// duplicate npc
 	char newname[NPC_NAME_LENGTH+1];
 
-	// parse name
-	p = strstr(name,"::");
-	if( p ) { // <Display name>::<Unique name>
-		size_t len = p-name;
-		if( len > NPC_NAME_LENGTH ) {
-			ShowWarning("npc_parsename: Display name of '%s' is too long (len=%u) in file '%s', line'%d'. Truncating to %u characters.\n", name, (uint32)len, filepath, strline(buffer,start-buffer), NPC_NAME_LENGTH);
-			safestrncpy(nd->name, name, sizeof(nd->name));
-		} else {
-			memcpy(nd->name, name, len);
-			memset(nd->name+len, 0, sizeof(nd->name)-len);
-		}
-		len = strlen(p+2);
-		if( len > NPC_NAME_LENGTH )
-			ShowWarning("npc_parsename: Unique name of '%s' is too long (len=%u) in file '%s', line'%d'. Truncating to %u characters.\n", name, (uint32)len, filepath, strline(buffer,start-buffer), NPC_NAME_LENGTH);
-		safestrncpy(nd->exname, p+2, sizeof(nd->exname));
-	} else {// <Display name>
-		size_t len = strlen(name);
-		if( len > NPC_NAME_LENGTH )
-			ShowWarning("npc_parsename: Name '%s' is too long (len=%u) in file '%s', line'%d'. Truncating to %u characters.\n", name, (uint32)len, filepath, strline(buffer,start-buffer), NPC_NAME_LENGTH);
-		safestrncpy(nd->name, name, sizeof(nd->name));
-		safestrncpy(nd->exname, name, sizeof(nd->exname));
+	// The display name and the unique script name have independent limits.
+	p = strstr( name, "::" );
+	const int32 line = start != nullptr && buffer != nullptr ? strline( buffer, start - buffer ) : 0;
+	const size_t display_length = p != nullptr ? static_cast<size_t>( p - name ) : strlen( name );
+	const size_t display_limit = sizeof( nd->name ) - 1;
+	if( display_length > display_limit ){
+		ShowWarning( "npc_parsename: Display name in '%s', line %d exceeds %zu bytes and was truncated.\n",
+			filepath, line, display_limit );
 	}
+	const size_t name_length = std::min( display_length, display_limit );
+	memcpy( nd->name, name, name_length );
+	memset( nd->name + name_length, 0, sizeof( nd->name ) - name_length );
+	const char* unique_name = p != nullptr ? p + 2 : name;
+	if( strlen( unique_name ) > NPC_NAME_LENGTH ){
+		ShowWarning( "npc_parsename: Script name in '%s', line %d exceeds %u bytes and was truncated.%s\n",
+			filepath, line, static_cast<uint32>( NPC_NAME_LENGTH ), p == nullptr ? " Use an explicit ::unique name." : "" );
+	}
+	safestrncpy( nd->exname, unique_name, sizeof( nd->exname ) );
 
 	if( *nd->exname == '\0' || strstr(nd->exname,"::") != nullptr ) {// invalid
 		snprintf(newname, ARRAYLENGTH(newname), "0_%d_%d_%d", nd->m, nd->x, nd->y);
-		ShowWarning("npc_parsename: Invalid unique name in file '%s', line'%d'. Renaming '%s' to '%s'.\n", filepath, strline(buffer,start-buffer), nd->exname, newname);
+		ShowWarning("npc_parsename: Invalid unique name in file '%s', line'%d'. Renaming '%s' to '%s'.\n", filepath, line, nd->exname, newname);
 		safestrncpy(nd->exname, newname, sizeof(nd->exname));
 	}
 
@@ -3712,7 +3708,7 @@ static void npc_parsename(npc_data* nd, const char* name, const char* start, con
 		strcpy(this_mapname, (nd->m==-1?"(not on a map)":mapindex_id2name(map_getmapdata(nd->m)->index)));
 		strcpy(other_mapname, (dnd->m==-1?"(not on a map)":mapindex_id2name(map_getmapdata(dnd->m)->index)));
 
-		ShowWarning("npc_parsename: Duplicate unique name in file '%s', line'%d'. Renaming '%s' to '%s'.\n", filepath, strline(buffer,start-buffer), nd->exname, newname);
+		ShowWarning("npc_parsename: Duplicate unique name in file '%s', line'%d'. Renaming '%s' to '%s'.\n", filepath, line, nd->exname, newname);
 		ShowDebug("this npc:\n   display name '%s'\n   unique name '%s'\n   map=%s, x=%d, y=%d\n", nd->name, nd->exname, this_mapname, nd->x, nd->y);
 		ShowDebug("other npc in '%s' :\n   display name '%s'\n   unique name '%s'\n   map=%s, x=%d, y=%d\n",dnd->path, dnd->name, dnd->exname, other_mapname, dnd->x, dnd->y);
 		safestrncpy(nd->exname, newname, sizeof(nd->exname));
@@ -4285,9 +4281,9 @@ int32 npc_convertlabel_db(DBKey key, DBData *data, va_list ap)
 	size_t len = p - lname;
 
 	// here we check if the label fit into the buffer
-	if( len > NAME_LENGTH )
+	if( len > SCRIPT_LABEL_LENGTH )
 	{
-		ShowError("npc_parse_script: label name longer than %d chars! '%s'\n (%s)", NAME_LENGTH, lname, filepath);
+		ShowError("npc_parse_script: label name longer than %d chars! '%s'\n (%s)", SCRIPT_LABEL_LENGTH, lname, filepath);
 		return 0;
 	}
 
@@ -4740,7 +4736,8 @@ int32 npc_duplicate4instance(npc_data *snd, int16 m) {
 			npc_enable_target(*wnd, 0, snd->state);
 		wnd->state = snd->state;
 	} else {
-		static char w1[128], w2[128], w3[128], w4[128];
+		static char w1[128], w2[128], w4[128];
+		static char w3[sizeof( snd->name ) + 2 + NPC_NAME_LENGTH];
 		const char* stat_buf = "- call from instancing subsystem -\n";
 
 		snprintf(w1, sizeof(w1), "%s,%d,%d,%d", mapdata->name, snd->x, snd->y, snd->ud.dir);
@@ -5549,7 +5546,7 @@ static const char* npc_parse_mapflag(char* w1, char* w2, char* w3, char* w4, con
 
 		case MF_SKILL_DAMAGE: {
 			char skill_name[SKILL_NAME_LENGTH];
-			char caster_constant[NAME_LENGTH];
+			char caster_constant[SCRIPT_TOKEN_LENGTH];
 			union u_mapflag_args args = {};
 
 			memset(skill_name, 0, sizeof(skill_name));

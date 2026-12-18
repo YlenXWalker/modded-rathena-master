@@ -65,7 +65,7 @@ struct clan* clan_searchname( const char* name ){
 
 	DBIterator *iter = db_iterator(clan_db);
 	for( c = (struct clan*)dbi_first(iter); dbi_exists(iter); c = (struct clan*)dbi_next(iter) ){
-		if( strncmpi( c->name, name, NAME_LENGTH ) == 0 ){
+		if( strncmpi( c->name, name, CLAN_NAME_LENGTH ) == 0 ){
 			break;
 		}
 	}

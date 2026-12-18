@@ -733,7 +733,7 @@ int32 logchrif_parse_accinfo(int32 fd) {
 
 		// Send back the result to char-server
 		if (accounts->load_num(accounts, &acc, account_id)) {
-			int32 len = 122 + NAME_LENGTH;
+			int32 len = 122 + ACCOUNT_NAME_LENGTH;
 			//ShowInfo("Found account info for %d, requested by %d\n", account_id, u_aid);
 			WFIFOHEAD(fd, len);
 			WFIFOW(fd, 0) = 0x2721;
@@ -749,7 +749,7 @@ int32 logchrif_parse_accinfo(int32 fd) {
 			safestrncpy(WFIFOCP(fd, 71), acc.last_ip, 16);
 			safestrncpy(WFIFOCP(fd, 87), acc.lastlogin, 24);
 			safestrncpy(WFIFOCP(fd, 111), acc.birthdate, 11);
-			safestrncpy(WFIFOCP(fd, 122), acc.userid, NAME_LENGTH);
+			safestrncpy(WFIFOCP(fd, 122), acc.userid, ACCOUNT_NAME_LENGTH);
 			WFIFOSET(fd, len);
 		}
 		else {

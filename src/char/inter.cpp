@@ -56,7 +56,7 @@ uint32 party_share_level = 10;
 
 /// Received packet Lengths from map-server
 int32 inter_recv_packet_length[] = {
-	-1,-1, 7,-1, -1,13,36, (2+4+4+4+NAME_LENGTH),  0,-1, 0, 0,  0, 0,  0, 0,	// 3000-
+	-1,-1, 7,-1, -1,13,12+NAME_LENGTH, (2+4+4+4+NAME_LENGTH),  0,-1, 0, 0,  0, 0,  0, 0,	// 3000-
 	 6,-1, 0, 0,  0, 0, 0, 0, 10,-1, 0, 0,  0, 0,  0, 0,	// 3010-
 	-1,10,-1,14, 15+NAME_LENGTH,17+MAP_NAME_LENGTH_EXT, 6,-1, 14,14, 6, 0,  0, 0,  0, 0,	// 3020- Party
 	-1, 6,-1,-1, 55,19, 6,-1, 14,-1,-1,-1, 18,19,186,-1,	// 3030-
@@ -64,7 +64,7 @@ int32 inter_recv_packet_length[] = {
 	-1,-1,10,10,  0,-1,12, 0,  0, 0, 0, 0,  0, 0,  0, 0,	// 3050-  Auction System [Zephyrus]
 	 6,-1, 6,-1, 16+NAME_LENGTH+ACHIEVEMENT_NAME_LENGTH, 0, 0, 0,  0, 0, 0, 0,  0, 0,  0, 0,	// 3060-  Quest system [Kevin] [Inkfish] / Achievements [Aleos]
 	-1,10, 6,-1,  0, 0, 0, 0,  0, 0, 0, 0, -1,10,  6,-1,	// 3070-  Mercenary packets [Zephyrus], Elemental packets [pakpil]
-	52,14,-1, 6,  0, 0, 0, 0,  0, 0,13,-1,  0, 0,  0, 0,	// 3080-  Pet System, Storage
+	28+NAME_LENGTH,14,-1, 6,  0, 0, 0, 0,  0, 0,13,-1,  0, 0,  0, 0,	// 3080-  Pet System, Storage
 	-1,10,-1, 6,  0, 0, 0, 0,  0, 0, 0, 0,  0, 0,  0, 0,	// 3090-  Homunculus packets [albator]
 	 2,-1, 6, 6,  0, 0, 0, 0,  0, 0, 0, 0,  0, 0,  0, 0,	// 30A0-  Clan packets
 };
@@ -473,12 +473,12 @@ void inter_to_fd(int32 fd, int32 u_fd, int32 aid, char* msg, ...) {
  * @param acc_name : name of player found
  */
 void mapif_acc_info_ack(int32 fd, int32 u_fd, int32 acc_id, const char* acc_name){
-	WFIFOHEAD(fd,10 + NAME_LENGTH);
+	WFIFOHEAD(fd,10 + ACCOUNT_NAME_LENGTH);
 	WFIFOW(fd,0) = 0x3808;
 	WFIFOL(fd,2) = u_fd;
 	WFIFOL(fd,6) = acc_id;
-	safestrncpy(WFIFOCP(fd,10),acc_name,NAME_LENGTH);
-	WFIFOSET(fd,10 + NAME_LENGTH);
+	safestrncpy(WFIFOCP(fd,10),acc_name,ACCOUNT_NAME_LENGTH);
+	WFIFOSET(fd,10 + ACCOUNT_NAME_LENGTH);
 }
 
 /**
@@ -1158,7 +1158,7 @@ int32 mapif_wis_reply( int32 mapserver_fd, char* target, uint8 flag ){
 
 	WBUFW(buf, 0) = 0x3802;
 	safestrncpy(WBUFCP(buf, 2), target, NAME_LENGTH);
-	WBUFB(buf,26) = flag;
+	WBUFB(buf,2+NAME_LENGTH) = flag;
 
 	return chmapif_send(mapserver_fd, buf, 27);
 }

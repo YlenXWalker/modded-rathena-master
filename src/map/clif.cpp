@@ -4,6 +4,7 @@
 
 #include "clif.hpp"
 
+#include <algorithm>
 #include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
@@ -1994,7 +1995,7 @@ void clif_homskillinfoblock( const homun_data& hd ){
 			packet->skills[count].level = hd.homunculus.hskill[idx].lv;
 			packet->skills[count].sp = skill_get_sp(id,hd.homunculus.hskill[idx].lv);
 			packet->skills[count].range = skill_get_range2(&hd,id,hd.homunculus.hskill[idx].lv,false);
-			safestrncpy(packet->skills[count].name, skill_get_name(id), NAME_LENGTH);
+			safestrncpy(packet->skills[count].name, skill_get_name(id), sizeof( packet->skills[count].name ));
 			packet->skills[count].upgradable = (hd.homunculus.level < hom_skill_get_min_level(hd.homunculus.class_, id) || hd.homunculus.hskill[idx].lv >= hom_skill_tree_get_max(id, hd.homunculus.class_)) ? 0 : 1;
 			packet->packetLength += sizeof( packet->skills[0] );
 			count++;
@@ -7314,7 +7315,7 @@ void clif_item_skill( const map_session_data* sd, uint16 skill_id, uint16 skill_
 	p.skill_lv = skill_lv;
 	p.skill_sp = skill_get_sp( skill_id, skill_lv );
 	p.skill_range = skill_get_range2( sd, skill_id, skill_lv, false );
-	safestrncpy( p.skill_name, skill_get_name( skill_id ), NAME_LENGTH );
+	safestrncpy( p.skill_name, skill_get_name( skill_id ), sizeof( p.skill_name ) );
 	p.up_flag = false;
 
 	clif_send( &p, sizeof( p ), sd, SELF );
@@ -8924,7 +8925,7 @@ static void clif_guild_positionnamelist( const map_session_data* sd )
 	WFIFOW(fd, 0)=0x166;
 	for(i=0;i<MAX_GUILDPOSITION;i++){
 		WFIFOL(fd,i*28+4)=i;
-		safestrncpy(WFIFOCP(fd,i*28+8),g->guild.position[i].name,NAME_LENGTH);
+		safestrncpy(WFIFOCP(fd,i*28+8),g->guild.position[i].name,GUILD_POSITION_NAME_LENGTH);
 	}
 	WFIFOW(fd,2)=i*28+4;
 	WFIFOSET(fd,WFIFOW(fd,2));
@@ -9923,7 +9924,7 @@ void clif_refresh(map_session_data *sd)
 /// Send EXTN metadata to clients using the paired WARP patches.
 void clif_extended_name( const block_list* bl, const block_list* receiver, send_target target ){
 	if( !PACKETVER_SUPPORTS_COMMUNITY_PACKETS || bl == nullptr || bl->m < 0 ||
-		!battle_config.feature_custom_name_color_packet ){
+		( !COMMUNITY_EXTENDED_NAMES && !battle_config.feature_custom_name_color_packet ) ){
 		return;
 	}
 
@@ -9932,12 +9933,48 @@ void clif_extended_name( const block_list* bl, const block_list* receiver, send_
 	packet.packetLength = sizeof( packet );
 	packet.magic = 0x4558544E; // EXTN
 	packet.gid = bl->id;
-	const auto* sd = BL_CAST( BL_PC, bl );
-	if( sd == nullptr || sd->fakename[0] != '\0' ){
+	if( const auto* sd = BL_CAST( BL_PC, bl ); sd != nullptr ){
+		if( sd->fakename[0] != '\0' ){
+			return;
+		}
+		packet.name_color = battle_config.feature_custom_name_color_packet ? sd->status.name_color & 0x00FFFFFF : 0;
+		if( COMMUNITY_EXTENDED_NAMES ){
+			if( const auto* party = party_search( sd->status.party_id ); party != nullptr &&
+				( sd->guild || battle_config.display_party_name ) ){
+				safestrncpy( packet.party_name, party->party.name, sizeof( packet.party_name ) );
+			}
+			if( sd->guild ){
+				safestrncpy( packet.guild_name, sd->guild->guild.name, sizeof( packet.guild_name ) );
+				if( const int32 position = guild_getposition( *sd ); position >= 0 && position < MAX_GUILDPOSITION ){
+					safestrncpy( packet.position_name, sd->guild->guild.position[position].name, sizeof( packet.position_name ) );
+				}
+			}else if( sd->clan ){
+				safestrncpy( packet.position_name, sd->clan->name, sizeof( packet.position_name ) );
+			}
+		}
+	}else if( COMMUNITY_EXTENDED_NAMES ){
+		switch( bl->type ){
+			case BL_MOB: packet.type = 1; break;
+			case BL_NPC: packet.type = static_cast<const npc_data*>( bl )->subtype == NPCTYPE_WARP ? 3 : 2; break;
+			case BL_PET: packet.type = 4; break;
+			case BL_HOM: packet.type = 5; break;
+			case BL_MER: packet.type = 6; break;
+			case BL_ELEM: packet.type = 7; break;
+			default: return;
+		}
+		if( const auto* ud = unit_bl2ud( bl ); ud != nullptr ){
+			safestrncpy( packet.title_name, ud->title, sizeof( packet.title_name ) );
+		}
+	}else{
 		return;
 	}
-	packet.name_color = sd->status.name_color & 0x00FFFFFF;
+
 	safestrncpy( packet.shortName, status_get_name( *bl ), sizeof( packet.shortName ) );
+	if( bl->type == BL_NPC ){
+		if( char* suffix = strchr( packet.shortName, '#' ); suffix != nullptr ){
+			*suffix = '\0';
+		}
+	}
 	clif_send( &packet, sizeof( packet ), receiver, target );
 }
 
@@ -10020,7 +10057,7 @@ void clif_name( const block_list* src, const block_list* bl, send_target target 
 					memcpy(packet.name, static_cast<const homun_data*>(bl)->homunculus.name, NAME_LENGTH);
 					break;
 				case BL_MER:
-					memcpy(packet.name, static_cast<const s_mercenary_data*>(bl)->db->name.c_str(), NAME_LENGTH);
+					safestrncpy(packet.name, status_get_name(*bl), sizeof(packet.name));
 					break;
 				case BL_PET:
 					safestrncpy(packet.name, static_cast<const pet_data*>(bl)->pet.name, NAME_LENGTH);
@@ -10029,7 +10066,7 @@ void clif_name( const block_list* src, const block_list* bl, send_target target 
 					safestrncpy(packet.name, static_cast<const npc_data*>(bl)->name, NAME_LENGTH);
 					break;
 				case BL_ELEM:
-					safestrncpy(packet.name, static_cast<const s_elemental_data*>(bl)->db->name.c_str(), NAME_LENGTH);
+					safestrncpy(packet.name, status_get_name(*bl), sizeof(packet.name));
 					break;
 			}
 
@@ -10043,6 +10080,7 @@ void clif_name( const block_list* src, const block_list* bl, send_target target 
 #endif
 
 			clif_send(&packet, sizeof(packet), src, target);
+			clif_extended_name( bl, src, target );
 		}
 			break;
 		case BL_MOB: {
@@ -10065,7 +10103,7 @@ void clif_name( const block_list* src, const block_list* bl, send_target target 
 				packet.gid = bl->id;
 				safestrncpy( packet.name, md->name, NAME_LENGTH );
 
-				char mobhp[50], *str_p = mobhp;
+				char mobhp[64], *str_p = mobhp;
 
 				if( battle_config.show_mob_info&4 ){
 					str_p += sprintf( str_p, "Lv. %d | ", md->level );
@@ -10104,6 +10142,7 @@ void clif_name( const block_list* src, const block_list* bl, send_target target 
 
 				clif_send(&packet, sizeof(packet), src, target);
 			}
+			clif_extended_name( bl, src, target );
 		}
 			break;
 		case BL_CHAT:
@@ -10251,9 +10290,9 @@ void clif_starskill( const map_session_data* sd, const char* mapname, int32 mons
 	WFIFOHEAD(fd,packet_len(0x20e));
 	WFIFOW(fd,0) = 0x20e;
 	safestrncpy(WFIFOCP(fd,2), mapname, NAME_LENGTH);
-	WFIFOL(fd,26) = monster_id;
-	WFIFOB(fd,30) = star;
-	WFIFOB(fd,31) = result;
+	WFIFOL(fd,2 + NAME_LENGTH) = monster_id;
+	WFIFOB(fd,6 + NAME_LENGTH) = star;
+	WFIFOB(fd,7 + NAME_LENGTH) = result;
 	WFIFOSET(fd,packet_len(0x20e));
 }
 
@@ -14068,7 +14107,7 @@ void clif_parse_PartyBookingSearchReq(int32 fd, map_session_data* sd){
 void clif_PartyBookingSearchAck(int32 fd, const party_booking_ad_info** results, int32 count, bool more_result)
 {
 	int32 i, j;
-	int32 size = sizeof(struct party_booking_ad_info); // structure size (48)
+	int32 size = 24 + NAME_LENGTH;
 	const party_booking_ad_info *pb_ad;
 	WFIFOHEAD(fd,size*count + 5);
 	WFIFOW(fd,0) = 0x805;
@@ -14079,11 +14118,11 @@ void clif_PartyBookingSearchAck(int32 fd, const party_booking_ad_info** results,
 		pb_ad = results[i];
 		WFIFOL(fd,i*size+5) = pb_ad->index;
 		safestrncpy(WFIFOCP(fd,i*size+9),pb_ad->charname,NAME_LENGTH);
-		WFIFOL(fd,i*size+33) = pb_ad->starttime;  // FIXME: This is expire time
-		WFIFOW(fd,i*size+37) = pb_ad->p_detail.level;
-		WFIFOW(fd,i*size+39) = pb_ad->p_detail.mapid;
+		WFIFOL(fd,i*size+9+NAME_LENGTH) = pb_ad->starttime;  // FIXME: This is expire time
+		WFIFOW(fd,i*size+13+NAME_LENGTH) = pb_ad->p_detail.level;
+		WFIFOW(fd,i*size+15+NAME_LENGTH) = pb_ad->p_detail.mapid;
 		for(j=0; j<MAX_PARTY_BOOKING_JOBS; j++)
-			WFIFOW(fd,i*size+41+j*2) = pb_ad->p_detail.job[j];
+			WFIFOW(fd,i*size+17+NAME_LENGTH+j*2) = pb_ad->p_detail.job[j];
 	}
 	WFIFOSET(fd,WFIFOW(fd,2));
 }
@@ -14136,18 +14175,18 @@ void clif_parse_PartyBookingUpdateReq(int32 fd, map_session_data* sd )
 void clif_PartyBookingInsertNotify( const map_session_data* sd, const party_booking_ad_info* pb_ad )
 {
 	int32 i;
-	uint8 buf[38+MAX_PARTY_BOOKING_JOBS*2];
+	uint8 buf[14 + NAME_LENGTH + MAX_PARTY_BOOKING_JOBS * 2]{};
 
 	if(pb_ad == nullptr) return;
 
 	WBUFW(buf,0) = 0x809;
 	WBUFL(buf,2) = pb_ad->index;
 	safestrncpy(WBUFCP(buf,6),pb_ad->charname,NAME_LENGTH);
-	WBUFL(buf,30) = pb_ad->starttime;  // FIXME: This is expire time
-	WBUFW(buf,34) = pb_ad->p_detail.level;
-	WBUFW(buf,36) = pb_ad->p_detail.mapid;
+	WBUFL(buf,6+NAME_LENGTH) = pb_ad->starttime;  // FIXME: This is expire time
+	WBUFW(buf,10+NAME_LENGTH) = pb_ad->p_detail.level;
+	WBUFW(buf,12+NAME_LENGTH) = pb_ad->p_detail.mapid;
 	for(i=0; i<MAX_PARTY_BOOKING_JOBS; i++)
-		WBUFW(buf,38+i*2) = pb_ad->p_detail.job[i];
+		WBUFW(buf,14+NAME_LENGTH+i*2) = pb_ad->p_detail.job[i];
 
 	clif_send(buf, packet_len(0x809), sd, ALL_CLIENT);
 }
@@ -15105,7 +15144,7 @@ void clif_account_name(int32 fd, uint32 account_id, const char* accname)
 	WFIFOHEAD(fd,packet_len(0x1e0));
 	WFIFOW(fd,0) = 0x1e0;
 	WFIFOL(fd,2) = account_id;
-	safestrncpy(WFIFOCP(fd,6), accname, NAME_LENGTH);
+	safestrncpy(WFIFOCP(fd,6), accname, ACCOUNT_NAME_LENGTH);
 	WFIFOSET(fd,packet_len(0x1e0));
 }
 
@@ -16198,7 +16237,7 @@ void clif_Mail_refreshinbox(map_session_data *sd,enum mail_inbox_type type,int64
 	}
 #endif
 
-	WFIFOHEAD(fd, 7 + ((44 + MAIL_TITLE_LENGTH) * amount));
+	WFIFOHEAD(fd, 7 + ((20 + NAME_LENGTH + MAIL_TITLE_LENGTH) * amount));
 	WFIFOW(fd, 0) = cmd;
 #if PACKETVER >= 20170419
 	WFIFOB(fd, 4) = 1; // Unknown
@@ -16261,17 +16300,17 @@ void clif_Mail_refreshinbox(map_session_data *sd,enum mail_inbox_type type,int64
 
 		// If automatic return/deletion of mails is enabled, notify the client when it will kick in
 		if( msg->scheduled_deletion > 0 ){
-			WFIFOL(fd, offset + 34) = (uint32)msg->scheduled_deletion - now;
+			WFIFOL(fd, offset + 10 + NAME_LENGTH) = (uint32)msg->scheduled_deletion - now;
 		}else{
 			// Fake the scheduled deletion to one year in the future
 			// Sadly the client always displays the scheduled deletion after 24 hours no matter how high this value gets [Lemongrass]
-			WFIFOL(fd, offset + 34) = 365 * 24 * 60 * 60;
+			WFIFOL(fd, offset + 10 + NAME_LENGTH) = 365 * 24 * 60 * 60;
 		}
 
-		WFIFOW(fd, offset + 38) = titleLength = (int16)(strlen(msg->title) + 1);
-		safestrncpy(WFIFOCP(fd, offset + 40), msg->title, titleLength);
+		WFIFOW(fd, offset + 14 + NAME_LENGTH) = titleLength = (int16)(strlen(msg->title) + 1);
+		safestrncpy(WFIFOCP(fd, offset + 16 + NAME_LENGTH), msg->title, titleLength);
 
-		offset += 40 + titleLength;
+		offset += 16 + NAME_LENGTH + titleLength;
 	}
 	WFIFOW(fd, 2) = (int16)offset;
 	WFIFOSET(fd, offset);
@@ -16375,35 +16414,35 @@ void clif_Mail_read( map_session_data *sd, int32 mail_id ){
 #if PACKETVER < 20150513
 		item = &msg->item[0];
 
-		int16 len = 101 + msg_len;
+		int16 len = 77 + NAME_LENGTH + msg_len;
 
 		WFIFOHEAD(fd,len);
 		WFIFOW(fd,0) = 0x242;
 		WFIFOW(fd,2) = len;
 		WFIFOL(fd,4) = msg->id;
 		safestrncpy(WFIFOCP(fd,8), msg->title, MAIL_TITLE_LENGTH + 1);
-		safestrncpy(WFIFOCP(fd,48), msg->send_name, NAME_LENGTH + 1);
-		WFIFOL(fd,72) = 0;
-		WFIFOL(fd,76) = msg->zeny;
+		safestrncpy(WFIFOCP(fd,48), msg->send_name, NAME_LENGTH);
+		WFIFOL(fd,48 + NAME_LENGTH) = 0;
+		WFIFOL(fd,52 + NAME_LENGTH) = msg->zeny;
 
 		std::shared_ptr<item_data> data = item_db.find(item->nameid);
 
 		if( item->nameid && data != nullptr ) {
-			WFIFOL(fd,80) = item->amount;
-			WFIFOW(fd,84) = client_nameid( item->nameid );
-			WFIFOW(fd,86) = itemtype( item->nameid );
-			WFIFOB(fd,88) = item->identify;
-			WFIFOB(fd,89) = item->attribute;
-			WFIFOB(fd,90) = item->refine;
-			WFIFOW(fd,91) = item->card[0];
-			WFIFOW(fd,93) = item->card[1];
-			WFIFOW(fd,95) = item->card[2];
-			WFIFOW(fd,97) = item->card[3];
+			WFIFOL(fd,56 + NAME_LENGTH) = item->amount;
+			WFIFOW(fd,60 + NAME_LENGTH) = client_nameid( item->nameid );
+			WFIFOW(fd,62 + NAME_LENGTH) = itemtype( item->nameid );
+			WFIFOB(fd,64 + NAME_LENGTH) = item->identify;
+			WFIFOB(fd,65 + NAME_LENGTH) = item->attribute;
+			WFIFOB(fd,66 + NAME_LENGTH) = item->refine;
+			WFIFOW(fd,67 + NAME_LENGTH) = item->card[0];
+			WFIFOW(fd,69 + NAME_LENGTH) = item->card[1];
+			WFIFOW(fd,71 + NAME_LENGTH) = item->card[2];
+			WFIFOW(fd,73 + NAME_LENGTH) = item->card[3];
 		} else // no item, set all to zero
-			memset(WFIFOP(fd,80), 0x00, 19);
+			memset(WFIFOP(fd,56 + NAME_LENGTH), 0x00, 19);
 
-		WFIFOB(fd,99) = (unsigned char)msg_len;
-		safestrncpy(WFIFOCP(fd,100), msg->body, msg_len + 1);
+		WFIFOB(fd,75 + NAME_LENGTH) = (unsigned char)msg_len;
+		safestrncpy(WFIFOCP(fd,76 + NAME_LENGTH), msg->body, msg_len + 1);
 		WFIFOSET(fd,len);
 #else
 		msg_len += 1; // Zero Termination
@@ -16853,63 +16892,39 @@ void clif_parse_Mail_send(int32 fd, map_session_data *sd){
 
 	mail_send(sd, RFIFOCP(fd,info->pos[1]), RFIFOCP(fd,info->pos[2]), RFIFOCP(fd,info->pos[4]), RFIFOB(fd,info->pos[3]));
 #else
-	uint16 length = RFIFOW(fd, 2);
-#if PACKETVER <= 20160330
-	constexpr uint16 headerLength = 64;
-#else
-	constexpr uint16 headerLength = 68;
-#endif
-
-	if( length < headerLength ){
-		ShowWarning("Too short...\n");
-		clif_Mail_send(sd, WRITE_MAIL_FAILED);
+	const uint16 length = RFIFOW( fd, 2 );
+	const uint16 header_length = ( RFIFOW( fd, 0 ) == 0x0a6e ? 20 : 16 ) + 2 * NAME_LENGTH;
+	if( length < header_length ){
+		clif_Mail_send( sd, WRITE_MAIL_FAILED );
 		return;
 	}
 
-	if( mail_invalid_operation( sd ) ){
+	if( mail_invalid_operation( sd ) || !sd->state.mail_writing ){
 		return;
 	}
 
-	// Forged request without a begin writing packet?
-	if( !sd->state.mail_writing ){
-		return; // Ignore it
+	const uint64 zeny = RFIFOQ( fd, 4 + 2 * NAME_LENGTH );
+	const uint16 title_length = RFIFOW( fd, 12 + 2 * NAME_LENGTH );
+	const uint16 text_length = RFIFOW( fd, 14 + 2 * NAME_LENGTH );
+	if( title_length > length - header_length || text_length > length - header_length - title_length ){
+		ShowWarning( "Invalid Rodex mail content length from account %d.\n", sd->status.account_id );
+		clif_Mail_send( sd, WRITE_MAIL_FAILED );
+		return;
 	}
 
 	char receiver[NAME_LENGTH];
+	char title[MAIL_TITLE_LENGTH]{};
+	char text[MAIL_BODY_LENGTH]{};
+	safestrncpy( receiver, RFIFOCP( fd, 4 ), sizeof( receiver ) );
+	memcpy( title, RFIFOP( fd, header_length ), std::min<size_t>( title_length, sizeof( title ) - 1 ) );
+	memcpy( text, RFIFOP( fd, header_length + title_length ), std::min<size_t>( text_length, sizeof( text ) - 1 ) );
 
-	safestrncpy(receiver, RFIFOCP(fd, 4), NAME_LENGTH);
-
-//	char sender[NAME_LENGTH];
-
-//	safestrncpy(sender, RFIFOCP(fd, 28), NAME_LENGTH);
-
-	uint64 zeny = RFIFOQ(fd, 52);
-	uint16 titleLength = RFIFOW(fd, 60);
-	uint16 textLength = RFIFOW(fd, 62);
-
-	if( titleLength > length - headerLength || textLength > length - headerLength - titleLength ){
-		ShowWarning("Invalid Rodex mail content length from account %d.\n", sd->status.account_id);
-		clif_Mail_send(sd, WRITE_MAIL_FAILED);
+	if( zeny > UINT32_MAX || ( zeny != 0 && mail_setitem( sd, 0, static_cast<uint32>( zeny ) ) != MAIL_ATTACH_SUCCESS ) ){
+		clif_Mail_send( sd, WRITE_MAIL_FAILED );
 		return;
 	}
 
-	uint16 realTitleLength = min(titleLength, MAIL_TITLE_LENGTH);
-	uint16 realTextLength = min(textLength, MAIL_BODY_LENGTH);
-
-	char title[MAIL_TITLE_LENGTH];
-	char text[MAIL_BODY_LENGTH];
-
-	safestrncpy(title, RFIFOCP(fd, headerLength), realTitleLength);
-	safestrncpy(text, RFIFOCP(fd, headerLength + titleLength), realTextLength);
-
-	if( zeny > 0 ){
-		if( mail_setitem(sd,0,(uint32)zeny) != MAIL_ATTACH_SUCCESS ){
-			clif_Mail_send(sd,WRITE_MAIL_FAILED);
-			return;
-		}
-	}
-
-	mail_send(sd, receiver, title, text, realTextLength);
+	mail_send( sd, receiver, title, text, static_cast<int32>( strlen( text ) ) );
 #endif
 }
 
@@ -16947,32 +16962,32 @@ void clif_Auction_results( const map_session_data* sd, int16 count, int16 pages,
 	int32 i, fd = sd->fd, len = sizeof(struct auction_data);
 	struct auction_data auction;
 
-	WFIFOHEAD(fd,12 + (count * 83));
+	WFIFOHEAD(fd,12 + (count * (35 + 2 * NAME_LENGTH)));
 	WFIFOW(fd,0) = 0x252;
-	WFIFOW(fd,2) = 12 + (count * 83);
+	WFIFOW(fd,2) = 12 + (count * (35 + 2 * NAME_LENGTH));
 	WFIFOL(fd,4) = pages;
 	WFIFOL(fd,8) = count;
 
 	for( i = 0; i < count; i++ ) {
-		int32 k = 12 + (i * 83);
+		int32 k = 12 + (i * (35 + 2 * NAME_LENGTH));
 		memcpy(&auction, RBUFP(buf,i * len), len);
 
 		WFIFOL(fd,k) = auction.auction_id;
 		safestrncpy(WFIFOCP(fd,4+k), auction.seller_name, NAME_LENGTH);			
-		WFIFOW(fd,28+k) = client_nameid( auction.item.nameid );
-		WFIFOL(fd,30+k) = auction.type;
-		WFIFOW(fd,34+k) = auction.item.amount; // Always 1
-		WFIFOB(fd,36+k) = auction.item.identify;
-		WFIFOB(fd,37+k) = auction.item.attribute;
-		WFIFOB(fd,38+k) = auction.item.refine;
-		WFIFOW(fd,39+k) = auction.item.card[0];
-		WFIFOW(fd,41+k) = auction.item.card[1];
-		WFIFOW(fd,43+k) = auction.item.card[2];
-		WFIFOW(fd,45+k) = auction.item.card[3];
-		WFIFOL(fd,47+k) = auction.price;
-		WFIFOL(fd,51+k) = auction.buynow;
-		safestrncpy(WFIFOCP(fd,55+k), auction.buyer_name, NAME_LENGTH);
-		WFIFOL(fd,79+k) = (uint32)auction.timestamp;
+		WFIFOW(fd,4 + NAME_LENGTH+k) = client_nameid( auction.item.nameid );
+		WFIFOL(fd,6 + NAME_LENGTH+k) = auction.type;
+		WFIFOW(fd,10 + NAME_LENGTH+k) = auction.item.amount; // Always 1
+		WFIFOB(fd,12 + NAME_LENGTH+k) = auction.item.identify;
+		WFIFOB(fd,13 + NAME_LENGTH+k) = auction.item.attribute;
+		WFIFOB(fd,14 + NAME_LENGTH+k) = auction.item.refine;
+		WFIFOW(fd,15 + NAME_LENGTH+k) = auction.item.card[0];
+		WFIFOW(fd,17 + NAME_LENGTH+k) = auction.item.card[1];
+		WFIFOW(fd,19 + NAME_LENGTH+k) = auction.item.card[2];
+		WFIFOW(fd,21 + NAME_LENGTH+k) = auction.item.card[3];
+		WFIFOL(fd,23 + NAME_LENGTH+k) = auction.price;
+		WFIFOL(fd,27 + NAME_LENGTH+k) = auction.buynow;
+		safestrncpy(WFIFOCP(fd,31 + NAME_LENGTH+k), auction.buyer_name, NAME_LENGTH);
+		WFIFOL(fd,31 + 2 * NAME_LENGTH+k) = (uint32)auction.timestamp;
 	}
 	WFIFOSET(fd,WFIFOW(fd,2));
 }
@@ -17608,12 +17623,12 @@ void clif_Adopt_request( const map_session_data* sd, const map_session_data* src
 {
 	int32 fd = sd->fd;
 
-	WFIFOHEAD(fd,34);
+	WFIFOHEAD(fd,10+NAME_LENGTH);
 	WFIFOW(fd,0) = 0x1f6;
 	WFIFOL(fd,2) = src->status.account_id;
 	WFIFOL(fd,6) = p_id;
 	safestrncpy(WFIFOCP(fd,10), src->status.name, NAME_LENGTH);
-	WFIFOSET(fd,34);
+	WFIFOSET(fd,10+NAME_LENGTH);
 }
 
 
@@ -18330,17 +18345,17 @@ void clif_mercenary_info(map_session_data *sd)
 	WFIFOW(fd,16) = status->mdef;
 	WFIFOW(fd,18) = status->flee;
 	WFIFOW(fd,20) = status->amotion;
-	safestrncpy(WFIFOCP(fd,22), md->db->name.c_str(), NAME_LENGTH);
-	WFIFOW(fd,46) = md->db->lv;
-	WFIFOL(fd,48) = status->hp;
-	WFIFOL(fd,52) = status->max_hp;
-	WFIFOL(fd,56) = status->sp;
-	WFIFOL(fd,60) = status->max_sp;
-	WFIFOL(fd,64) = client_tick(time(nullptr) + (mercenary_get_lifetime(md) / 1000));
-	WFIFOW(fd,68) = mercenary_get_faith(md);
-	WFIFOL(fd,70) = mercenary_get_calls(md);
-	WFIFOL(fd,74) = md->mercenary.kill_count;
-	WFIFOW(fd,78) = md->battle_status.rhw.range;
+	safestrncpy( WFIFOCP( fd, 22 ), status_get_name( *md ), NAME_LENGTH );
+	WFIFOW(fd,22 + NAME_LENGTH) = md->db->lv;
+	WFIFOL(fd,24 + NAME_LENGTH) = status->hp;
+	WFIFOL(fd,28 + NAME_LENGTH) = status->max_hp;
+	WFIFOL(fd,32 + NAME_LENGTH) = status->sp;
+	WFIFOL(fd,36 + NAME_LENGTH) = status->max_sp;
+	WFIFOL(fd,40 + NAME_LENGTH) = client_tick(time(nullptr) + (mercenary_get_lifetime(md) / 1000));
+	WFIFOW(fd,44 + NAME_LENGTH) = mercenary_get_faith(md);
+	WFIFOL(fd,46 + NAME_LENGTH) = mercenary_get_calls(md);
+	WFIFOL(fd,50 + NAME_LENGTH) = md->mercenary.kill_count;
+	WFIFOW(fd,54 + NAME_LENGTH) = md->battle_status.rhw.range;
 	WFIFOSET(fd,packet_len(0x29b));
 }
 
@@ -18371,7 +18386,7 @@ void clif_mercenary_skillblock(map_session_data *sd)
 		WFIFOW(fd,len+6) = lv;
 		WFIFOW(fd,len+8) = skill_get_sp(id, lv);
 		WFIFOW(fd,len+10) = skill_get_range2(md, id, lv, false);
-		safestrncpy(WFIFOCP(fd,len+12), skill_get_name(id), NAME_LENGTH);
+		safestrncpy(WFIFOCP(fd,len+12), skill_get_name(id), CLIENT_SKILL_NAME_LENGTH);
 		WFIFOB(fd,len+36) = 0; // Skillable for Mercenary?
 		len += 37;
 	}
@@ -18479,30 +18494,30 @@ void clif_bg_hp( const map_session_data* sd ) {
 /// 02df <account id>.L <name>.24B <class>.W <x>.W <y>.W
 void clif_bg_xy( const map_session_data* sd )
 {
-	unsigned char buf[36];
+	unsigned char buf[12 + NAME_LENGTH];
 	nullpo_retv(sd);
 
 	WBUFW(buf,0)=0x2df;
 	WBUFL(buf,2)=sd->status.account_id;
 	safestrncpy(WBUFCP(buf,6), sd->status.name, NAME_LENGTH);
-	WBUFW(buf,30)=sd->status.class_;
-	WBUFW(buf,32)=sd->x;
-	WBUFW(buf,34)=sd->y;
+	WBUFW(buf, 6 + NAME_LENGTH) = sd->status.class_;
+	WBUFW(buf, 8 + NAME_LENGTH) = sd->x;
+	WBUFW(buf, 10 + NAME_LENGTH) = sd->y;
 
 	clif_send(buf, packet_len(0x2df), sd, BG_SAMEMAP_WOS);
 }
 
 void clif_bg_xy_remove( const map_session_data* sd )
 {
-	unsigned char buf[36];
+	unsigned char buf[12 + NAME_LENGTH];
 	nullpo_retv(sd);
 
 	WBUFW(buf,0)=0x2df;
 	WBUFL(buf,2)=sd->status.account_id;
 	memset(WBUFP(buf,6), 0, NAME_LENGTH);
-	WBUFW(buf,30)=0;
-	WBUFW(buf,32)=-1;
-	WBUFW(buf,34)=-1;
+	WBUFW(buf, 6 + NAME_LENGTH) = 0;
+	WBUFW(buf, 8 + NAME_LENGTH) = -1;
+	WBUFW(buf, 10 + NAME_LENGTH) = -1;
 
 	clif_send(buf, packet_len(0x2df), sd, BG_SAMEMAP_WOS);
 }
@@ -18581,24 +18596,24 @@ void clif_bg_updatescore_single( const map_session_data* sd )
 /// 02dd <account id>.L <name>.24B <camp>.W
 void clif_sendbgemblem_area( const map_session_data* sd )
 {
-	unsigned char buf[33];
+	unsigned char buf[8 + NAME_LENGTH]{};
 	nullpo_retv(sd);
 
 	WBUFW(buf, 0) = 0x2dd;
 	WBUFL(buf,2) = sd->id;
 	safestrncpy(WBUFCP(buf,6), sd->status.name, NAME_LENGTH); // name don't show in screen.
-	WBUFW(buf,30) = sd->bg_id;
+	WBUFW(buf,6+NAME_LENGTH) = sd->bg_id;
 	clif_send(buf,packet_len(0x2dd), sd, AREA);
 }
 
 void clif_sendbgemblem_single( int32 fd, const map_session_data* sd )
 {
 	nullpo_retv(sd);
-	WFIFOHEAD(fd,32);
+	WFIFOHEAD(fd,8+NAME_LENGTH);
 	WFIFOW(fd,0) = 0x2dd;
 	WFIFOL(fd,2) = sd->id;
 	safestrncpy(WFIFOCP(fd,6), sd->status.name, NAME_LENGTH);
-	WFIFOW(fd,30) = sd->bg_id;
+	WFIFOW(fd,6+NAME_LENGTH) = sd->bg_id;
 	WFIFOSET(fd,packet_len(0x2dd));
 }
 
@@ -18613,9 +18628,9 @@ void clif_parse_bg_queue_apply_request(int32 fd, map_session_data *sd)
 	nullpo_retv(sd);
 
 	int16 type = RFIFOW(fd,2);
-	char name[NAME_LENGTH];
+	char name[BATTLEGROUND_NAME_LENGTH];
 
-	safestrncpy(name, RFIFOCP(fd, 4), NAME_LENGTH);
+	safestrncpy(name, RFIFOCP(fd, 4), BATTLEGROUND_NAME_LENGTH);
 
 	if (sd->bg_queue_id > 0) {
 		//ShowWarning("clif_parse_bg_queue_apply_request: Received duplicate queue application: %d from player %s (AID:%d CID:%d).\n", type, sd->status.name, sd->status.account_id, sd->status.char_id);
@@ -18646,7 +18661,7 @@ void clif_bg_queue_apply_result(e_bg_queue_apply_ack result, const char* name, c
 	WFIFOHEAD(fd, packet_len(0x8d8));
 	WFIFOW(fd,0) = 0x8d8;
 	WFIFOB(fd,2) = result;
-	safestrncpy(WFIFOCP(fd,3), name, NAME_LENGTH);
+	safestrncpy(WFIFOCP(fd,3), name, BATTLEGROUND_NAME_LENGTH);
 	WFIFOSET(fd, packet_len(0x8d8));
 }
 
@@ -18668,8 +18683,8 @@ void clif_bg_queue_apply_notify( const char* name, const map_session_data* sd )
 
 	WFIFOHEAD(fd, packet_len(0x8d9));
 	WFIFOW(fd,0) = 0x8d9;
-	safestrncpy(WFIFOCP(fd,2), name, NAME_LENGTH);
-	WFIFOL(fd,2+NAME_LENGTH) = static_cast<int32>( queue->teama_members.size() + queue->teamb_members.size() );
+	safestrncpy(WFIFOCP(fd,2), name, BATTLEGROUND_NAME_LENGTH);
+	WFIFOL(fd,2+BATTLEGROUND_NAME_LENGTH) = static_cast<int32>( queue->teama_members.size() + queue->teamb_members.size() );
 	WFIFOSET(fd, packet_len(0x8d9));
 }
 
@@ -18684,7 +18699,7 @@ void clif_bg_queue_cancel_result(bool success, const char *name, map_session_dat
 	WFIFOHEAD(fd, packet_len(0x8d8));
 	WFIFOW(fd,0) = 0x8db;
 	WFIFOB(fd,2) = success;
-	safestrncpy(WFIFOCP(fd,3), name, NAME_LENGTH);
+	safestrncpy(WFIFOCP(fd,3), name, BATTLEGROUND_NAME_LENGTH);
 	WFIFOSET(fd, packet_len(0x8d8));
 }
 
@@ -18711,9 +18726,9 @@ void clif_parse_bg_queue_cancel_request(int32 fd, map_session_data *sd)
 		success = false;
 	}
 
-	char name[NAME_LENGTH];
+	char name[BATTLEGROUND_NAME_LENGTH];
 
-	safestrncpy( name, RFIFOCP( fd, 2 ), NAME_LENGTH );
+	safestrncpy( name, RFIFOCP( fd, 2 ), BATTLEGROUND_NAME_LENGTH );
 
 	clif_bg_queue_cancel_result(success, name, sd);
 }
@@ -18728,8 +18743,8 @@ void clif_bg_queue_lobby_notify( const char* name, const map_session_data* sd )
 
 	WFIFOHEAD(fd, packet_len(0x8df));
 	WFIFOW(fd,0) = 0x8df;
-	safestrncpy(WFIFOCP(fd,2), name, NAME_LENGTH);
-	safestrncpy(WFIFOCP(fd,2+NAME_LENGTH), name, NAME_LENGTH);
+	safestrncpy(WFIFOCP(fd,2), name, BATTLEGROUND_NAME_LENGTH);
+	safestrncpy(WFIFOCP(fd,2+BATTLEGROUND_NAME_LENGTH), name, BATTLEGROUND_NAME_LENGTH);
 	WFIFOSET(fd, packet_len(0x8df));
 }
 
@@ -18763,8 +18778,8 @@ void clif_bg_queue_ack_lobby( bool result, const char *name, const char *lobbyna
 	WFIFOHEAD(fd, packet_len(0x8e1));
 	WFIFOW(fd,0) = 0x8e1;
 	WFIFOB(fd,2) = result;
-	safestrncpy(WFIFOCP(fd,3), name, NAME_LENGTH);
-	safestrncpy(WFIFOCP(fd,3+NAME_LENGTH), lobbyname, NAME_LENGTH);
+	safestrncpy(WFIFOCP(fd,3), name, BATTLEGROUND_NAME_LENGTH);
+	safestrncpy(WFIFOCP(fd,3+BATTLEGROUND_NAME_LENGTH), lobbyname, BATTLEGROUND_NAME_LENGTH);
 	WFIFOSET(fd, packet_len(0x8e1));
 }
 
@@ -18774,9 +18789,9 @@ static void clif_parse_bg_queue_request_queue_number( int32 fd, map_session_data
 {
 	nullpo_retv(sd);
 
-	char name[NAME_LENGTH];
+	char name[BATTLEGROUND_NAME_LENGTH];
 
-	safestrncpy( name, RFIFOCP(fd, 2), NAME_LENGTH );
+	safestrncpy( name, RFIFOCP(fd, 2), BATTLEGROUND_NAME_LENGTH );
 
 	clif_bg_queue_apply_notify(name, sd);
 }
@@ -20712,9 +20727,9 @@ void clif_clan_basicinfo( const map_session_data& sd ){
 			if( clan->alliance[i].clan_id > 0 && clan->alliance[i].opposition == flag ){
 				char* name = reinterpret_cast<char*>( WBUFP( p, p->PacketLength ) );
 
-				safestrncpy( name, clan->alliance[i].name, NAME_LENGTH );
+				safestrncpy( name, clan->alliance[i].name, CLAN_NAME_LENGTH );
 
-				p->PacketLength += static_cast<decltype(p->PacketLength)>( NAME_LENGTH );
+				p->PacketLength += static_cast<decltype(p->PacketLength)>( CLAN_NAME_LENGTH );
 			}
 		}
 	}
@@ -21395,7 +21410,7 @@ void clif_broadcast_obtain_special_item( const char *char_name, t_itemid nameid,
 				p.PacketLength = sizeof( p );
 				p.type = type;
 				p.ItemID = client_nameid( nameid );
-				p.len = NAME_LENGTH;
+				p.len = sizeof( p.Name );
 				safestrncpy( p.Name, name, sizeof( p.Name ) );
 				p.boxItemID_len = (int8)sizeof( p.BoxItemID );
 				p.BoxItemID = client_nameid( container );
@@ -21412,19 +21427,19 @@ void clif_broadcast_obtain_special_item( const char *char_name, t_itemid nameid,
 		case ITEMOBTAIN_TYPE_MONSTER_ITEM:
 		case ITEMOBTAIN_TYPE_NPC:
 			{
-				struct packet_item_drop_announce p;
+				struct packet_item_drop_announce p{};
 
 				p.PacketType = item_drop_announceType;
 				p.type = type;
 				p.ItemID = client_nameid( nameid );
-				p.len = NAME_LENGTH;
+				p.len = sizeof( p.Name );
 				safestrncpy( p.Name, name, sizeof( p.Name ) );
 
 				if( type == ITEMOBTAIN_TYPE_MONSTER_ITEM ){
 					std::shared_ptr<s_mob_db> db = mob_db.find( container );
 
-					p.monsterNameLen = NAME_LENGTH;
-					safestrncpy( p.monsterName, db->name.c_str(), NAME_LENGTH );
+					p.monsterNameLen = sizeof( p.monsterName );
+					safestrncpy( p.monsterName, db->name.c_str(), sizeof( p.monsterName ) );
 				}else{
 					p.monsterNameLen = 0;
 					p.monsterName[0] = '\0';
@@ -22206,8 +22221,8 @@ void clif_guild_storage_log( const map_session_data& sd, const std::vector<guild
 			item.IsIdentified = entry.item.identify;
 			item.itemType = itemtype( entry.item.nameid );
 			clif_addcards( &item.slot, &entry.item );
-			safestrncpy( item.name, entry.name, NAME_LENGTH );
-			safestrncpy( item.time, entry.time, NAME_LENGTH );
+			safestrncpy( item.name, entry.name, sizeof( item.name ) );
+			safestrncpy( item.time, entry.time, sizeof( item.time ) );
 			item.attribute = entry.item.attribute;
 
 			p->PacketLength += static_cast<decltype(p->PacketLength)>( sizeof ( item ) );

@@ -464,7 +464,7 @@ std::shared_ptr<CharGuild> inter_guild_fromsql( int32 guild_id ){
 		if( position < 0 || position >= MAX_GUILDPOSITION )
 			continue;// invalid position
 		gpos = &g->guild.position[position];
-		Sql_GetData(sql_handle, 1, &data, &len); memcpy(gpos->name, data, zmin(len, NAME_LENGTH));
+		Sql_GetData(sql_handle, 1, &data, &len); safestrncpy(gpos->name, data, sizeof(gpos->name));
 		Sql_GetData(sql_handle, 2, &data, nullptr); gpos->mode = atoi(data);
 		Sql_GetData(sql_handle, 3, &data, nullptr); gpos->exp_mode = atoi(data);
 		gpos->modified = GS_POSITION_UNMODIFIED;
@@ -1924,7 +1924,7 @@ int32 mapif_parse_GuildEmblemVersion(int32 fd, int32 guild_id, int32 version)
 int32 inter_guild_parse_frommap(int32 fd)
 {
 	switch(RFIFOW(fd,0)) {
-	case 0x3030: mapif_parse_CreateGuild(fd,RFIFOL(fd,4),RFIFOCP(fd,8),(struct guild_member *)RFIFOP(fd,32)); break;
+	case 0x3030: mapif_parse_CreateGuild(fd,RFIFOL(fd,4),RFIFOCP(fd,8),(struct guild_member *)RFIFOP(fd,8+NAME_LENGTH)); break;
 	case 0x3031: mapif_parse_GuildInfo(fd,RFIFOL(fd,2)); break;
 	case 0x3032: mapif_parse_GuildAddMember(fd,RFIFOL(fd,4),(struct guild_member *)RFIFOP(fd,8)); break;
 	case 0x3033: mapif_parse_GuildMasterChange(fd,RFIFOL(fd,4),RFIFOCP(fd,8),RFIFOW(fd,2)-8); break;

@@ -4,6 +4,7 @@
 #ifndef PACKETS_HPP
 #define PACKETS_HPP
 
+#include <cstddef>
 #include <functional>
 #include <unordered_map>
 
@@ -79,7 +80,7 @@ struct CHARACTER_INFO{
 	int16 accessory3;
 	int16 headpalette;
 	int16 bodypalette;
-	char name[24];
+	char name[NAME_LENGTH];
 	uint8 Str;
 	uint8 Agi;
 	uint8 Vit;
@@ -116,11 +117,19 @@ struct CHARACTER_INFO{
 #endif
 } __attribute__((packed));
 
+#if PACKETVER_SUPPORTS_COMMUNITY_PACKETS
+static_assert( sizeof( CHARACTER_INFO ) == 151 + NAME_LENGTH );
+static_assert( offsetof( CHARACTER_INFO, name ) == 108 );
+static_assert( offsetof( CHARACTER_INFO, CharNum ) == 114 + NAME_LENGTH );
+static_assert( offsetof( CHARACTER_INFO, mapName ) == 118 + NAME_LENGTH );
+static_assert( offsetof( CHARACTER_INFO, sex ) == 150 + NAME_LENGTH );
+#endif
+
 struct PACKET_CA_LOGIN{
 	int16 packetType;
 	uint32 version;
-	char username[NAME_LENGTH];
-	char password[NAME_LENGTH];
+	char username[ACCOUNT_NAME_LENGTH];
+	char password[ACCOUNT_NAME_LENGTH];
 	uint8 clienttype;
 } __attribute__((packed));
 DEFINE_PACKET_HEADER( CA_LOGIN, 0x64 );
@@ -347,7 +356,7 @@ DEFINE_PACKET_HEADER( AC_ACK_HASH, 0x1dc );
 struct PACKET_CA_LOGIN2{
 	int16 packetType;
 	uint32 version;
-	char username[NAME_LENGTH];
+	char username[ACCOUNT_NAME_LENGTH];
 	uint8 passwordMD5[16];
 	uint8 clienttype;
 } __attribute__((packed));
@@ -356,7 +365,7 @@ DEFINE_PACKET_HEADER( CA_LOGIN2, 0x1dd );
 struct PACKET_CA_LOGIN3{
 	int16 packetType;
 	uint32 version;
-	char username[NAME_LENGTH];
+	char username[ACCOUNT_NAME_LENGTH];
 	uint8 passwordMD5[16];
 	uint8 clienttype;
 	uint8 clientinfo;
@@ -365,7 +374,7 @@ DEFINE_PACKET_HEADER( CA_LOGIN3, 0x1fa );
 
 struct PACKET_CA_CONNECT_INFO_CHANGED{
 	int16 packetType;
-	char name[NAME_LENGTH];
+	char name[ACCOUNT_NAME_LENGTH];
 } __attribute__((packed));
 DEFINE_PACKET_HEADER( CA_CONNECT_INFO_CHANGED, 0x200 );
 
@@ -390,8 +399,8 @@ DEFINE_PACKET_HEADER( HC_BLOCK_CHARACTER, 0x20d );
 struct PACKET_CA_LOGIN_PCBANG{
 	int16 packetType;
 	uint32 version;
-	char username[NAME_LENGTH];
-	char password[NAME_LENGTH];
+	char username[ACCOUNT_NAME_LENGTH];
+	char password[ACCOUNT_NAME_LENGTH];
 	uint8 clienttype;
 	char ip[16];
 	char mac[13];
@@ -401,7 +410,7 @@ DEFINE_PACKET_HEADER( CA_LOGIN_PCBANG, 0x277 );
 struct PACKET_CA_LOGIN4{
 	int16 packetType;
 	uint32 version;
-	char username[NAME_LENGTH];
+	char username[ACCOUNT_NAME_LENGTH];
 	uint8 passwordMD5[16];
 	uint8 clienttype;
 	char mac[13];
@@ -454,8 +463,8 @@ DEFINE_PACKET_HEADER( HC_ACK_CHANGE_CHARNAME, 0x290 );
 struct PACKET_CA_LOGIN_CHANNEL{
 	int16 packetType;
 	uint32 version;
-	char username[NAME_LENGTH];
-	char password[NAME_LENGTH];
+	char username[ACCOUNT_NAME_LENGTH];
+	char password[ACCOUNT_NAME_LENGTH];
 	uint8 clienttype;
 	char ip[16];
 	char mac[13];
@@ -468,7 +477,7 @@ struct PACKET_CA_SSO_LOGIN_REQ{
 	int16 packetLength;
 	uint32 version;
 	uint8 clienttype;
-	char username[NAME_LENGTH];
+	char username[ACCOUNT_NAME_LENGTH];
 	char password[27];
 	char mac[17];
 	char ip[15];

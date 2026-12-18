@@ -299,11 +299,11 @@ int32 login_mmo_auth(struct login_session_data* sd, bool isServer) {
 	char ip[16];
 	ip2str(session[sd->fd]->client_addr, ip);
 
-	size_t len = strnlen(sd->userid, NAME_LENGTH);
+	size_t len = strnlen(sd->userid, ACCOUNT_NAME_LENGTH);
 
 	// Account creation with _M/_F
 	if( login_config.new_account_flag ) {
-		if( len > 2 && strnlen(sd->passwd, NAME_LENGTH) > 0 && // valid user and password lengths
+		if( len > 2 && strnlen(sd->passwd, ACCOUNT_NAME_LENGTH) > 0 && // valid user and password lengths
 			sd->userid[len-2] == '_' && memchr("FfMm", sd->userid[len-1], 4) ) // _M/_F suffix
 		{
 			// Encoded password
@@ -618,7 +618,7 @@ bool login_config_read(const char* cfgName, bool normal) {
 		else if(!strcmpi(w1, "new_account"))
 			login_config.new_account_flag = (bool)config_switch(w2);
 		else if(!strcmpi(w1, "acc_name_min_length"))
-			login_config.acc_name_min_length = cap_value(atoi(w2), 0, NAME_LENGTH - 1);
+			login_config.acc_name_min_length = cap_value(atoi(w2), 0, ACCOUNT_NAME_LENGTH - 1);
 		else if(!strcmpi(w1, "password_min_length"))
 			login_config.password_min_length = cap_value(atoi(w2), 0, PASSWD_LENGTH - 1);
 		else if(!strcmpi(w1, "start_limited_time"))

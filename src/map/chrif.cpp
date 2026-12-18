@@ -42,7 +42,7 @@ static bool char_init_done = false; //server already initialized? Used for Inter
 static const int32 packet_len_table[0x3d] = { // U - used, F - free
 	60, 3,-1,-1,10,-1, 6,-1,	// 2af8-2aff: U->2af8, U->2af9, U->2afa, U->2afb, U->2afc, U->2afd, U->2afe, U->2aff
 	 6,-1,18, 7,-1, -1, 28 + MAP_NAME_LENGTH_EXT, 10,	// 2b00-2b07: U->2b00, U->2b01, U->2b02, U->2b03, U->2b04, U->2b05, U->2b06, U->2b07
-	 6,30, 10, -1,86, 7,44,34,	// 2b08-2b0f: U->2b08, U->2b09, U->2b0a, U->2b0b, U->2b0c, U->2b0d, U->2b0e, U->2b0f
+	 6,6+NAME_LENGTH, 10, -1,86, 7,20+NAME_LENGTH,10+NAME_LENGTH,	// 2b08-2b0f: U->2b08, U->2b09, U->2b0a, U->2b0b, U->2b0c, U->2b0d, U->2b0e, U->2b0f
 	11,10,10, 0,11, -1, 0,10,	// 2b10-2b17: U->2b10, U->2b11, U->2b12, F->2b13, U->2b14, U->2b15, F->2b16, U->2b17
 	 2,10, 2,-1,-1,-1, 2, 7,	// 2b18-2b1f: U->2b18, U->2b19, U->2b1a, U->2b1b, U->2b1c, U->2b1d, U->2b1e, U->2b1f
 	-1,10, 8, 2, 2,14,19,19,	// 2b20-2b27: U->2b20, U->2b21, U->2b22, U->2b23, U->2b24, U->2b25, U->2b26, U->2b27
@@ -111,10 +111,10 @@ int32 char_fd = -1;
 static char char_ip_str[128];
 static uint32 char_ip = 0;
 static uint16 char_port = 6121;
-static char userid[NAME_LENGTH], passwd[NAME_LENGTH];
+static char userid[ACCOUNT_NAME_LENGTH], passwd[ACCOUNT_NAME_LENGTH];
 static int32 chrif_state = 0;
 int32 other_mapserver_count=0; //Holds count of how many other map servers are online (apart of this instance) [Skotlex]
-char charserver_name[NAME_LENGTH];
+char charserver_name[SERVER_LABEL_LENGTH];
 
 //Interval at which map server updates online listing. [Valaris]
 #define CHECK_INTERVAL 3600000
@@ -217,12 +217,12 @@ bool chrif_auth_finished( const map_session_data* sd ) {
 }
 // sets char-server's user id
 void chrif_setuserid(char *id) {
-	safestrncpy(userid, id, NAME_LENGTH);
+	safestrncpy(userid, id, ACCOUNT_NAME_LENGTH);
 }
 
 // sets char-server's password
 void chrif_setpasswd(char *pwd) {
-	safestrncpy(passwd, pwd, NAME_LENGTH);
+	safestrncpy(passwd, pwd, ACCOUNT_NAME_LENGTH);
 }
 
 // security check, prints warning if using default password
@@ -353,8 +353,8 @@ int32 chrif_connect(int32 fd) {
 	ShowStatus("Logging in to char server...\n", char_fd);
 	WFIFOHEAD(fd,60);
 	WFIFOW(fd,0) = 0x2af8;
-	memcpy(WFIFOP(fd,2), userid, NAME_LENGTH);
-	memcpy(WFIFOP(fd,26), passwd, NAME_LENGTH);
+	memcpy(WFIFOP(fd,2), userid, ACCOUNT_NAME_LENGTH);
+	memcpy(WFIFOP(fd,26), passwd, ACCOUNT_NAME_LENGTH);
 	WFIFOL(fd,50) = 0;
 	WFIFOL(fd,54) = htonl(clif_getip());
 	WFIFOW(fd,58) = htons(clif_getport());
@@ -579,10 +579,10 @@ int32 chrif_sendmapack(int32 fd) {
 	}
 
 	// Whisper name
-	safestrncpy( wisp_server_name, RFIFOCP( fd, offs ), NAME_LENGTH );
+	safestrncpy( wisp_server_name, RFIFOCP( fd, offs ), SERVER_LABEL_LENGTH );
 
 	// Server name
-	safestrncpy( charserver_name, RFIFOCP( fd, offs + NAME_LENGTH ), NAME_LENGTH );
+	safestrncpy( charserver_name, RFIFOCP( fd, offs + SERVER_LABEL_LENGTH ), SERVER_LABEL_LENGTH );
 
 	ShowStatus( "Map-server connected to char-server '" CL_WHITE "%s" CL_RESET "' (whispername: %s).\n", charserver_name, wisp_server_name );
 
@@ -846,17 +846,17 @@ int32 chrif_changeemail(int32 id, const char *actual_email, const char *new_emai
 int32 chrif_req_login_operation(int32 aid, const char* character_name, enum chrif_req_op operation_type, int32 timediff, int32 val1, int32 val2) {
 	chrif_check(-1);
 
-	WFIFOHEAD(char_fd,44);
+	WFIFOHEAD(char_fd,20 + NAME_LENGTH);
 	WFIFOW(char_fd,0) = 0x2b0e;
 	WFIFOL(char_fd,2) = aid;
 	safestrncpy(WFIFOCP(char_fd,6), character_name, NAME_LENGTH);
-	WFIFOW(char_fd,30) = operation_type;
+	WFIFOW(char_fd,6 + NAME_LENGTH) = operation_type;
 
 	if ( operation_type == CHRIF_OP_LOGIN_BAN || operation_type == CHRIF_OP_LOGIN_VIP)
-		WFIFOL(char_fd,32) = timediff;
-	WFIFOL(char_fd,36) = val1;
-	WFIFOL(char_fd,40) = val2;
-	WFIFOSET(char_fd,44);
+		WFIFOL(char_fd,8 + NAME_LENGTH) = timediff;
+	WFIFOL(char_fd,12 + NAME_LENGTH) = val1;
+	WFIFOL(char_fd,16 + NAME_LENGTH) = val2;
+	WFIFOSET(char_fd,20 + NAME_LENGTH);
 	return 0;
 }
 
@@ -868,14 +868,14 @@ int32 chrif_req_login_operation(int32 aid, const char* character_name, enum chri
 int32 chrif_changesex(map_session_data *sd, bool change_account) {
 	chrif_check(-1);
 
-	WFIFOHEAD(char_fd,44);
+	WFIFOHEAD(char_fd,20 + NAME_LENGTH);
 	WFIFOW(char_fd,0) = 0x2b0e;
 	WFIFOL(char_fd,2) = sd->status.account_id;
 	safestrncpy(WFIFOCP(char_fd,6), sd->status.name, NAME_LENGTH);
-	WFIFOW(char_fd,30) = (change_account ? CHRIF_OP_LOGIN_CHANGESEX : CHRIF_OP_CHANGECHARSEX);
+	WFIFOW(char_fd,6 + NAME_LENGTH) = (change_account ? CHRIF_OP_LOGIN_CHANGESEX : CHRIF_OP_CHANGECHARSEX);
 	if (!change_account)
-		WFIFOB(char_fd,32) = sd->status.sex == SEX_MALE ? SEX_FEMALE : SEX_MALE;
-	WFIFOSET(char_fd,44);
+		WFIFOB(char_fd,8 + NAME_LENGTH) = sd->status.sex == SEX_MALE ? SEX_FEMALE : SEX_MALE;
+	WFIFOSET(char_fd,20 + NAME_LENGTH);
 
 	clif_displaymessage(sd->fd, msg_txt(sd,408)); //"Need disconnection to perform change-sex request..."
 
@@ -1777,7 +1777,7 @@ int32 chrif_parse(int32 fd) {
 			case 0x2b09: map_addnickdb(RFIFOL(fd,2), RFIFOCP(fd,6)); break;
 			case 0x2b0b: chrif_skillcooldown_load(fd); break;
 			case 0x2b0d: chrif_changedsex(fd); break;
-			case 0x2b0f: chrif_ack_login_req(RFIFOL(fd,2), RFIFOCP(fd,6), RFIFOW(fd,30), RFIFOW(fd,32)); break;
+			case 0x2b0f: chrif_ack_login_req(RFIFOL(fd,2), RFIFOCP(fd,6), RFIFOW(fd,6 + NAME_LENGTH), RFIFOW(fd,8 + NAME_LENGTH)); break;
 			case 0x2b12: chrif_divorceack(RFIFOL(fd,2), RFIFOL(fd,6)); break;
 			case 0x2b14: chrif_ban(fd); break;
 			case 0x2b1b: chrif_recvfamelist(fd); break;

@@ -488,7 +488,7 @@ void mapif_parse_Mail_delete(int32 fd)
  *------------------------------------------*/
 void mapif_Mail_new(struct mail_message *msg)
 {
-	unsigned char buf[75];
+	unsigned char buf[10 + NAME_LENGTH + MAIL_TITLE_LENGTH + 1];
 
 	if( !msg || !msg->id )
 		return;
@@ -497,9 +497,9 @@ void mapif_Mail_new(struct mail_message *msg)
 	WBUFL(buf,2) = msg->dest_id;
 	WBUFL(buf,6) = msg->id;
 	memcpy(WBUFP(buf,10), msg->send_name, NAME_LENGTH);
-	memcpy(WBUFP(buf,34), msg->title, MAIL_TITLE_LENGTH);
-	WBUFB(buf,74) = msg->type;
-	chmapif_sendall(buf, 75);
+	memcpy(WBUFP(buf, 10 + NAME_LENGTH), msg->title, MAIL_TITLE_LENGTH);
+	WBUFB(buf, 10 + NAME_LENGTH + MAIL_TITLE_LENGTH) = msg->type;
+	chmapif_sendall(buf, sizeof(buf));
 }
 
 /*==========================================
@@ -689,14 +689,14 @@ bool mail_sendmail(int32 send_id, const char* send_name, int32 dest_id, const ch
 }
 
 void mapif_Mail_receiver_send( int32 fd, int32 requesting_char_id, int32 char_id, int32 class_, int32 base_level, const char* name ){
-	WFIFOHEAD(fd,38);
+	WFIFOHEAD(fd,14+NAME_LENGTH);
 	WFIFOW(fd,0) = 0x384e;
 	WFIFOL(fd,2) = requesting_char_id;
 	WFIFOL(fd,6) = char_id;
 	WFIFOW(fd,10) = class_;
 	WFIFOW(fd,12) = base_level;
-	strncpy(WFIFOCP(fd, 14), name, NAME_LENGTH);
-	WFIFOSET(fd,38);
+	safestrncpy(WFIFOCP(fd, 14), name, NAME_LENGTH);
+	WFIFOSET(fd,14+NAME_LENGTH);
 }
 
 void mapif_parse_Mail_receiver_check( int32 fd ){

@@ -75,14 +75,14 @@
 	parseable_packet(0x00cc,6,clif_parse_GMKick,2);
 	packet(0x00cd,3);
 	parseable_packet(0x00ce,2,clif_parse_GMKickAll,0);
-	parseable_packet(0x00cf,27,clif_parse_PMIgnore,2,26);
+	parseable_packet(0x00cf,3+NAME_LENGTH,clif_parse_PMIgnore,2,2+NAME_LENGTH);
 	parseable_packet( HEADER_CZ_SETTING_WHISPER_STATE, sizeof( PACKET_CZ_SETTING_WHISPER_STATE ), clif_parse_PMIgnoreAll, 0 );
 	parseable_packet(0x00d3,2,clif_parse_PMIgnoreList,0);
 	parseable_packet( HEADER_CZ_CREATE_CHATROOM, -1, clif_parse_CreateChatRoom, 0 );
 	parseable_packet( HEADER_CZ_REQ_ENTER_ROOM, sizeof( PACKET_CZ_REQ_ENTER_ROOM ), clif_parse_ChatAddMember, 0 );
 	parseable_packet( HEADER_CZ_CHANGE_CHATROOM, -1, clif_parse_ChatRoomStatusChange, 0 );
-	parseable_packet(0x00e0,30,clif_parse_ChangeChatOwner,2,6);
-	parseable_packet(0x00e2,26,clif_parse_KickFromChat,2);
+	parseable_packet(0x00e0,6+NAME_LENGTH,clif_parse_ChangeChatOwner,2,6);
+	parseable_packet(0x00e2,2+NAME_LENGTH,clif_parse_KickFromChat,2);
 	parseable_packet(0x00e3,2,clif_parse_ChatLeave,0);
 	parseable_packet(0x00e4,6,clif_parse_TradeRequest,2);
 	packet(0x00e5,26);
@@ -153,7 +153,7 @@
 	packet(0x015f,42);
 	parseable_packet(0x0161,-1,clif_parse_GuildChangePositionInfo,2,4);
 	packet(0x0164,-1);
-	parseable_packet(0x0165,30,clif_parse_CreateGuild,2,6);
+	parseable_packet(0x0165,6+NAME_LENGTH,clif_parse_CreateGuild,2,6);
 	packet(0x0166,-1);
 	parseable_packet( HEADER_CZ_REQ_JOIN_GUILD, sizeof( PACKET_CZ_REQ_JOIN_GUILD ), clif_parse_GuildInvite, 0 );
 	parseable_packet( HEADER_CZ_JOIN_GUILD, sizeof( PACKET_CZ_JOIN_GUILD ), clif_parse_GuildReplyInvite, 0 );
@@ -189,7 +189,7 @@
 	parseable_packet(0x019f,6,clif_parse_CatchPet,2);
 	parseable_packet(0x01a1,3,clif_parse_PetMenu,2);
 	packet(0x01a3,5);
-	parseable_packet(0x01a5,26,clif_parse_ChangePetName,2);
+	parseable_packet(0x01a5,2 + NAME_LENGTH,clif_parse_ChangePetName,2);
 	packet(0x01a6,-1);
 	parseable_packet(0x01a7,4,clif_parse_SelectEgg,2);
 	packet(0x01a8,4);
@@ -246,7 +246,7 @@
 	packet(0x01f0,-1);
 	packet(0x01f1,-1);
 	packet(0x01f3,10);
-	packet(0x01f6,34);
+	packet(0x01f6,10+NAME_LENGTH);
 	parseable_packet( HEADER_CZ_JOIN_BABY, sizeof( PACKET_CZ_JOIN_BABY ), clif_parse_Adopt_reply, 0 );
 	packet(0x01f8,2);
 	parseable_packet(0x01f9,6,clif_parse_Adopt_request,2);
@@ -256,12 +256,12 @@
 	parseable_packet( HEADER_CZ_REQ_ITEMREPAIR1, sizeof( struct PACKET_CZ_REQ_ITEMREPAIR1 ), clif_parse_RepairItem, 0 );
 	packet(0x0200,26);
 	packet(0x0201,-1);
-	parseable_packet(0x0202,26,clif_parse_FriendsListAdd,2);
+	parseable_packet(0x0202,2+NAME_LENGTH,clif_parse_FriendsListAdd,2);
 	parseable_packet(0x0203,10,clif_parse_FriendsListRemove,2,6);
 	packet(0x0204,18);
-	packet(0x0207,34);
+	packet(0x0207,10+NAME_LENGTH);
 	parseable_packet(0x0208,11,clif_parse_FriendsListReply,2,6,10);
-	packet(0x0209,36);
+	packet(0x0209,12+NAME_LENGTH);
 	packet(0x020a,10);
 	packet(0x020d,-1);
 	packet(0x8b3,-1);
@@ -563,7 +563,7 @@
 #if PACKETVER >= 20050608
 	packet(0x0216,6);
 	packet(0x022f,5);
-	parseable_packet(0x0231,26,clif_parse_ChangeHomunculusName,2);
+	parseable_packet(0x0231,2 + NAME_LENGTH,clif_parse_ChangeHomunculusName,2);
 	packet(0x023a,4);
 	parseable_packet(0x023b,36,clif_parse_StoragePassword,2,4,20);
 	packet(0x023c,6);
@@ -625,7 +625,7 @@
 	parseable_packet(0x0247,8,clif_parse_Mail_setattach,2,4);
 	packet(0x0248,68);
 	packet(0x0249,3);
-	packet(0x024a,70);
+	packet(0x024a,46 + NAME_LENGTH);
 	parseable_packet(0x024b,4,clif_parse_Auction_cancelreg,2);
 	parseable_packet(0x024c,8,clif_parse_Auction_setitem,2,4);
 	packet(0x024d,14);
@@ -676,7 +676,7 @@
 // 2005-08-29aSakexe
 #if PACKETVER >= 20050829
 	packet(0x0240,-1);
-	parseable_packet(0x0248,-1,clif_parse_Mail_send,2,4,28,68,69);
+	parseable_packet(0x0248,-1,clif_parse_Mail_send,2,4,4 + NAME_LENGTH,44 + NAME_LENGTH,45 + NAME_LENGTH);
 	packet(0x0255,5);
 	packet(0x0256,-1);
 	packet(0x0257,8);
@@ -691,7 +691,7 @@
 
 // 2005-10-10aSakexe
 #if PACKETVER >= 20051010
-	packet(0x020e,32);
+	packet(0x020e,8 + NAME_LENGTH);
 	parseable_packet( HEADER_CZ_REQ_MAKINGITEM, sizeof( struct PACKET_CZ_REQ_MAKINGITEM ), clif_parse_Cooking, 0 );
 #endif
 
@@ -811,7 +811,7 @@
 	packet(0x028f,6);
 	packet(0x0290,4);
 	parseable_packet(0x0292,2,clif_parse_AutoRevive,0);
-	packet(0x0293,70);
+	packet(0x0293,sizeof( PACKET_ZC_BOSS_INFO ));
 	packet(0x0294,10);
 	packet(0x029c,66);
 	packet(0x029d,-1);
@@ -920,9 +920,9 @@
 	packet(0x02d9,10);
 	parseable_packet(0x02db,-1,clif_parse_BattleChat,2,4);
 	packet(0x02dc,-1);
-	packet(0x02dd,32);
+	packet(0x02dd,8+NAME_LENGTH);
 	packet(0x02de,6);
-	packet(0x02df,36);
+	packet(0x02df, 12 + NAME_LENGTH);
 	packet(0x02e0,34);
 #endif
 
@@ -940,7 +940,7 @@
 #if PACKETVER >= 20071106
 	packet(0x007c,42);
 	packet(0x022c,65);
-	packet(0x029b,80);
+	packet(0x029b,56 + NAME_LENGTH);
 #endif
 
 // 2007-11-20aSakexe
@@ -1315,7 +1315,7 @@
 	parseable_packet(0x0806,2,clif_parse_PartyBookingDeleteReq,0); // Booking System
 	packet(0x0807,4);
 	parseable_packet(0x0808,14,clif_parse_PartyBookingUpdateReq,2); // Booking System
-	packet(0x0809,50);
+	packet(0x0809,26+NAME_LENGTH);
 	packet(0x080A,18);
 	packet(0x080B,6); // Booking System
 #endif
@@ -1522,18 +1522,18 @@
 	packet(0x08fa,6);
 	parseable_packet(0x08fb,6,nullptr,2);
 	parseable_packet( HEADER_CZ_INVENTORY_TAB, sizeof( PACKET_CZ_INVENTORY_TAB ), clif_parse_MoveItem, 0 );
-	parseable_packet(0x08D7,28,clif_parse_bg_queue_apply_request,2,4);
-	packet(0x08D8,27);
-	packet(0x08D9,30);
-	parseable_packet(0x08DA,26,clif_parse_bg_queue_cancel_request,2);
-	packet(0x08DB,27);
-	packet(0x08DC,26);
-	parseable_packet(0x08DD,27,clif_parse_dull,2,3);
-	packet(0x08DE,27);
-	packet(0x08DF,50);
-	parseable_packet(0x08E0,51,clif_parse_bg_queue_lobby_reply,2,3,27);
-	packet(0x08E1,51);
-	parseable_packet(0x090A,26,clif_parse_bg_queue_request_queue_number,2);
+	parseable_packet(0x08D7,4 + BATTLEGROUND_NAME_LENGTH,clif_parse_bg_queue_apply_request,2,4);
+	packet(0x08D8,3 + BATTLEGROUND_NAME_LENGTH);
+	packet(0x08D9,6 + BATTLEGROUND_NAME_LENGTH);
+	parseable_packet(0x08DA,2 + BATTLEGROUND_NAME_LENGTH,clif_parse_bg_queue_cancel_request,2);
+	packet(0x08DB,3 + BATTLEGROUND_NAME_LENGTH);
+	packet(0x08DC,2 + BATTLEGROUND_NAME_LENGTH);
+	parseable_packet(0x08DD,3 + BATTLEGROUND_NAME_LENGTH,clif_parse_dull,2,3);
+	packet(0x08DE,3 + BATTLEGROUND_NAME_LENGTH);
+	packet(0x08DF,2 + 2 * BATTLEGROUND_NAME_LENGTH);
+	parseable_packet(0x08E0,3 + 2 * BATTLEGROUND_NAME_LENGTH,clif_parse_bg_queue_lobby_reply,2,3,3 + BATTLEGROUND_NAME_LENGTH);
+	packet(0x08E1,3 + 2 * BATTLEGROUND_NAME_LENGTH);
+	parseable_packet(0x090A,2 + BATTLEGROUND_NAME_LENGTH,clif_parse_bg_queue_request_queue_number,2);
 	packet(0x0977,14); //Monster HP Bar
 	parseable_packet( HEADER_CZ_REQ_JOIN_GUILD2, sizeof( PACKET_CZ_REQ_JOIN_GUILD2 ), clif_parse_GuildInvite2, 0 );
 	parseable_packet(0x091d,41,clif_parse_PartyBookingRegisterReq,2,4,6);
@@ -1638,7 +1638,7 @@
 	//parseable_packet(0x095a,8,clif_parse_Mail_setattach,2,4);
 	packet(0x0977,14); //Monster HP Bar
 	parseable_packet(0x0978,6,clif_parse_reqworldinfo,2);
-	packet(0x0979,50); //ackworldinfo
+	packet(0x0979,26+NAME_LENGTH); //ackworldinfo
 	packet(0x099b,8); //maptypeproperty2
 	// New Packets
 	packet(0x099f,22); // ZC_SKILL_ENTRY4
@@ -1740,7 +1740,7 @@
 	parseable_packet(0x09E8,11,clif_parse_Mail_refreshinbox,2,3); // CZ_OPEN_MAILBOX
 	parseable_packet(0x09E9,2,clif_parse_dull,0); // CZ_CLOSE_MAILBOX
 	parseable_packet(0x09EA,11,clif_parse_Mail_read,2,3); // CZ_REQ_READ_MAIL
-	parseable_packet(0x09EC,-1,clif_parse_Mail_send,2,4,28,52,60,62,64); // CZ_REQ_WRITE_MAIL
+	parseable_packet( 0x09EC, -1, clif_parse_Mail_send, 2, 4, 4 + NAME_LENGTH, 4 + 2 * NAME_LENGTH, 12 + 2 * NAME_LENGTH, 14 + 2 * NAME_LENGTH, 16 + 2 * NAME_LENGTH ); // CZ_REQ_WRITE_MAIL
 	packet(0x09ED,3); // ZC_ACK_WRITE_MAIL
 	parseable_packet(0x09EE,11,clif_parse_Mail_refreshinbox,2,3); // CZ_REQ_NEXT_MAIL_LIST
 	parseable_packet(0x09EF,11,clif_parse_Mail_refreshinbox,2,3); // CZ_REQ_REFRESH_MAIL_LIST
@@ -1755,9 +1755,9 @@
 	parseable_packet(0x0A04,6,clif_parse_Mail_setattach,2,4); // CZ_REQ_ADD_ITEM_TO_MAIL
 	parseable_packet(0x0A06,6,clif_parse_Mail_winopen,2,4); // CZ_REQ_REMOVE_ITEM_MAIL
 	packet(0x0A07,9); // ZC_ACK_REMOVE_ITEM_MAIL
-	parseable_packet(0x0A08,26,clif_parse_Mail_beginwrite,0); // CZ_REQ_OPEN_WRITE_MAIL
-	packet(0x0A12,27); // ZC_ACK_OPEN_WRITE_MAIL
-	parseable_packet(0x0A13,26,clif_parse_Mail_Receiver_Check,2); // CZ_CHECK_RECEIVE_CHARACTER_NAME
+	parseable_packet(0x0A08,sizeof( PACKET_CZ_REQ_OPEN_WRITE_MAIL ),clif_parse_Mail_beginwrite,0); // CZ_REQ_OPEN_WRITE_MAIL
+	packet(0x0A12,sizeof( PACKET_ZC_ACK_OPEN_WRITE_MAIL )); // ZC_ACK_OPEN_WRITE_MAIL
+	parseable_packet(0x0A13,2 + NAME_LENGTH,clif_parse_Mail_Receiver_Check,2); // CZ_CHECK_RECEIVE_CHARACTER_NAME
 	packet(0x0A14,10); // ZC_CHECK_RECEIVE_CHARACTER_NAME
 	packet(0x0A32,2); // ZC_OPEN_RODEX_THROUGH_NPC_ONLY
 	// OneClick Itemidentify
@@ -1774,7 +1774,7 @@
 	// Quest UI
 	packet(0x08FE,-1); // ZC_HUNTING_QUEST_INFO
 	packet(0x09F8,-1); // ZC_ALL_QUEST_LIST3
-	packet(0x09F9,143); // ZC_ADD_QUEST_EX
+	packet(0x09F9,17 + MAX_QUEST_OBJECTIVES * ( 18 + NAME_LENGTH )); // ZC_ADD_QUEST_EX
 	packet(0x09FA,-1); // ZC_UPDATE_MISSION_HUNT_EX
 #endif
 
@@ -1797,7 +1797,7 @@
 
 // 2016-03-02bRagexe
 #if PACKETVER >= 20160302
-	packet(0x0A51,34);
+	packet(0x0A51,10 + NAME_LENGTH);
 #endif
 
 #if PACKETVER >= 20160316
@@ -1816,7 +1816,7 @@
 
 // 2016-03-30aRagexe
 #if PACKETVER >= 20160330
-	parseable_packet(0x0A6E,-1,clif_parse_Mail_send,2,4,28,52,60,62,64,68); // CZ_REQ_WRITE_MAIL2
+	parseable_packet(0x0A6E,-1,clif_parse_Mail_send,2,4,4 + NAME_LENGTH,4 + 2 * NAME_LENGTH,12 + 2 * NAME_LENGTH,14 + 2 * NAME_LENGTH,16 + 2 * NAME_LENGTH,20 + 2 * NAME_LENGTH); // CZ_REQ_WRITE_MAIL2
 #endif
 
 // 2016-05-25aRagexeRE

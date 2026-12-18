@@ -8,7 +8,7 @@
 
 #include <common/cli.hpp>
 #include <common/md5calc.hpp>
-#include <common/mmo.hpp> //cbasetype + NAME_LENGTH
+#include <common/mmo.hpp> //cbasetype + ACCOUNT_NAME_LENGTH
 #include <common/showmsg.hpp> //show notice
 #include <common/strlib.hpp>
 #include <common/timer.hpp>
@@ -71,7 +71,7 @@ int32 cnslif_parse(const char* buf){
 		}
 		if( strcmpi("create",type) == 0 )
 		{
-			char username[NAME_LENGTH], password[NAME_LENGTH], md5password[32+1], sex; //23+1 plaintext 32+1 md5
+			char username[ACCOUNT_NAME_LENGTH], password[ACCOUNT_NAME_LENGTH], md5password[32+1], sex; //23+1 plaintext 32+1 md5
 			bool md5 = 0;
 			if( sscanf(command, "%23s %23s %c", username, password, &sex) < 3 || strnlen(username, sizeof(username)) < 4 || strnlen(password, sizeof(password)) < 1 ){
 				ShowWarning("Console: Invalid parameters for '%s'. Usage: %s <username> <password> <sex:F/M>\n", type, type);

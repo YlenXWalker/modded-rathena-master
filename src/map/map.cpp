@@ -180,7 +180,7 @@ const char *MSG_CONF_NAME_FRN;
 const char *MSG_CONF_NAME_POR;
 const char *MSG_CONF_NAME_THA;
 
-char wisp_server_name[NAME_LENGTH] = "Server"; // can be modified in char-server configuration file
+char wisp_server_name[SERVER_LABEL_LENGTH] = "Server"; // can be modified in char-server configuration file
 
 int32 console = 0;
 int32 enable_spy = 0; //To enable/disable @spy commands, which consume too much cpu time when sending packets. [Skotlex]

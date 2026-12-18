@@ -3,6 +3,7 @@
 
 #include "int_elemental.hpp"
 
+#include <cinttypes>
 #include <cstdlib>
 #include <cstring>
 
@@ -17,12 +18,14 @@
 
 bool mapif_elemental_save(struct s_elemental* ele) {
 	bool flag = true;
+	char escaped_name[NAME_LENGTH * 2 + 1];
+	Sql_EscapeStringLen(sql_handle, escaped_name, ele->name, strnlen(ele->name, sizeof(ele->name)));
 
 	if( ele->elemental_id == 0 ) { // Create new DB entry
 		if( SQL_ERROR == Sql_Query(sql_handle,
-								   "INSERT INTO `%s` (`char_id`,`class`,`mode`,`hp`,`sp`,`max_hp`,`max_sp`,`atk1`,`atk2`,`matk`,`aspd`,`def`,`mdef`,`flee`,`hit`,`life_time`)"
-								   "VALUES ('%d','%d','%d','%u','%u','%u','%u','%d','%d','%d','%d','%d','%d','%d','%d','%" PRtf "')",
-								   schema_config.elemental_db, ele->char_id, ele->class_, ele->mode, ele->hp, ele->sp, ele->max_hp, ele->max_sp, ele->atk, ele->atk2, ele->matk, ele->amotion, ele->def, ele->mdef, ele->flee, ele->hit, ele->life_time) )
+								   "INSERT INTO `%s` (`char_id`,`class`,`mode`,`hp`,`sp`,`max_hp`,`max_sp`,`atk1`,`atk2`,`matk`,`aspd`,`def`,`mdef`,`flee`,`hit`,`life_time`,`name`)"
+								   "VALUES ('%d','%d','%d','%u','%u','%u','%u','%d','%d','%d','%d','%d','%d','%d','%d','%" PRtf "','%s')",
+								   schema_config.elemental_db, ele->char_id, ele->class_, ele->mode, ele->hp, ele->sp, ele->max_hp, ele->max_sp, ele->atk, ele->atk2, ele->matk, ele->amotion, ele->def, ele->mdef, ele->flee, ele->hit, ele->life_time, escaped_name) )
 		{
 			Sql_ShowDebug(sql_handle);
 			flag = false;
@@ -32,9 +35,9 @@ bool mapif_elemental_save(struct s_elemental* ele) {
 	} else if( SQL_ERROR == Sql_Query(sql_handle,
 									"UPDATE `%s` SET `char_id` = '%d', `class` = '%d', `mode` = '%d', `hp` = '%u', `sp` = '%u',"
 									"`max_hp` = '%u', `max_sp` = '%u', `atk1` = '%d', `atk2` = '%d', `matk` = '%d', `aspd` = '%d', `def` = '%d',"
-									"`mdef` = '%d', `flee` = '%d', `hit` = '%d', `life_time` = '%" PRtf "' WHERE `ele_id` = '%d'", schema_config.elemental_db,
+									"`mdef` = '%d', `flee` = '%d', `hit` = '%d', `life_time` = '%" PRtf "', `name` = '%s' WHERE `ele_id` = '%d'", schema_config.elemental_db,
 									ele->char_id, ele->class_, ele->mode, ele->hp, ele->sp, ele->max_hp, ele->max_sp, ele->atk, ele->atk2,
-									ele->matk, ele->amotion, ele->def, ele->mdef, ele->flee, ele->hit, ele->life_time, ele->elemental_id) )
+									ele->matk, ele->amotion, ele->def, ele->mdef, ele->flee, ele->hit, ele->life_time, escaped_name, ele->elemental_id) )
 	{ // Update DB entry
 		Sql_ShowDebug(sql_handle);
 		flag = false;
@@ -50,7 +53,7 @@ bool mapif_elemental_load(int32 ele_id, uint32 char_id, struct s_elemental *ele)
 	ele->char_id = char_id;
 
 	if( SQL_ERROR == Sql_Query(sql_handle, "SELECT `class`, `mode`, `hp`, `sp`, `max_hp`, `max_sp`, `atk1`, `atk2`, `matk`, `aspd`,"
-							   "`def`, `mdef`, `flee`, `hit`, `life_time` FROM `%s` WHERE `ele_id` = '%d' AND `char_id` = '%d'",
+							   "`def`, `mdef`, `flee`, `hit`, `life_time`, `name` FROM `%s` WHERE `ele_id` = '%d' AND `char_id` = '%d'",
 							   schema_config.elemental_db, ele_id, char_id) ) {
 		Sql_ShowDebug(sql_handle);
 		return false;
@@ -76,6 +79,7 @@ bool mapif_elemental_load(int32 ele_id, uint32 char_id, struct s_elemental *ele)
 	Sql_GetData(sql_handle, 12, &data, nullptr); ele->flee = atoi(data);
 	Sql_GetData(sql_handle, 13, &data, nullptr); ele->hit = atoi(data);
 	Sql_GetData(sql_handle, 14, &data, nullptr); ele->life_time = strtoll( data, nullptr, 10 );
+	Sql_GetData(sql_handle, 15, &data, nullptr); safestrncpy(ele->name, data ? data : "", sizeof(ele->name));
 	Sql_FreeResult(sql_handle);
 	if( charserv_config.save_log )
 		ShowInfo("Elemental loaded (ID: %d / Class: %d / CID: %d).\n", ele->elemental_id, ele->class_, ele->char_id);

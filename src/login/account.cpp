@@ -396,7 +396,7 @@ static bool account_db_sql_load_num(AccountDB* self, struct mmo_account* acc, co
 static bool account_db_sql_load_str(AccountDB* self, struct mmo_account* acc, const char* userid) {
 	AccountDB_SQL* db = (AccountDB_SQL*)self;
 	Sql* sql_handle = db->accounts;
-	char esc_userid[2*NAME_LENGTH+1];
+	char esc_userid[2*ACCOUNT_NAME_LENGTH+1];
 	uint32 account_id;
 	char* data;
 

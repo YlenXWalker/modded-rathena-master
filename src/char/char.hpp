@@ -160,10 +160,10 @@ struct Char_Config {
 
 #define TRIM_CHARS "\255\xA0\032\t\x0A\x0D " //The following characters are trimmed regardless because they cause confusion and problems on the servers. [Skotlex]
 struct CharServ_Config {
-	char userid[24];
-	char passwd[24];
+	char userid[ACCOUNT_NAME_LENGTH];
+	char passwd[ACCOUNT_NAME_LENGTH];
 	char server_name[20];
-	char wisp_server_name[NAME_LENGTH];
+	char wisp_server_name[SERVER_LABEL_LENGTH];
 	char login_ip_str[128];
 	uint32 login_ip;
 	uint16 login_port;

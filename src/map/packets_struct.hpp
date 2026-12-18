@@ -957,54 +957,54 @@ struct packet_maptypeproperty2 {
 struct packet_bgqueue_ack {
 	int16 PacketType;
 	uint8 type;
-	char bg_name[NAME_LENGTH];
+	char bg_name[BATTLEGROUND_NAME_LENGTH];
 } __attribute__((packed));
 
 struct packet_bgqueue_notice_delete {
 	int16 PacketType;
 	uint8 type;
-	char bg_name[NAME_LENGTH];
+	char bg_name[BATTLEGROUND_NAME_LENGTH];
 } __attribute__((packed));
 
 struct packet_bgqueue_register {
 	int16 PacketType;
 	int16 type;
-	char bg_name[NAME_LENGTH];
+	char bg_name[BATTLEGROUND_NAME_LENGTH];
 } __attribute__((packed));
 
 struct packet_bgqueue_update_info {
 	int16 PacketType;
-	char bg_name[NAME_LENGTH];
+	char bg_name[BATTLEGROUND_NAME_LENGTH];
 	int32 position;
 } __attribute__((packed));
 
 struct packet_bgqueue_checkstate {
 	int16 PacketType;
-	char bg_name[NAME_LENGTH];
+	char bg_name[BATTLEGROUND_NAME_LENGTH];
 } __attribute__((packed));
 
 struct packet_bgqueue_revoke_req {
 	int16 PacketType;
-	char bg_name[NAME_LENGTH];
+	char bg_name[BATTLEGROUND_NAME_LENGTH];
 } __attribute__((packed));
 
 struct packet_bgqueue_battlebegin_ack {
 	int16 PacketType;
 	uint8 result;
-	char bg_name[NAME_LENGTH];
-	char game_name[NAME_LENGTH];
+	char bg_name[BATTLEGROUND_NAME_LENGTH];
+	char game_name[BATTLEGROUND_NAME_LENGTH];
 } __attribute__((packed));
 
 struct packet_bgqueue_notify_entry {
 	int16 PacketType;
-	char name[NAME_LENGTH];
+	char name[BATTLEGROUND_NAME_LENGTH];
 	int32 position;
 } __attribute__((packed));
 
 struct packet_bgqueue_battlebegins {
 	int16 PacketType;
-	char bg_name[NAME_LENGTH];
-	char game_name[NAME_LENGTH];
+	char bg_name[BATTLEGROUND_NAME_LENGTH];
+	char game_name[BATTLEGROUND_NAME_LENGTH];
 } __attribute__((packed));
 
 struct packet_script_clear {
@@ -1023,7 +1023,7 @@ struct PACKET_ZC_BROADCASTING_SPECIAL_ITEM_OBTAIN_item {
 	uint16 ItemID;
 #endif
 	int8 len;
-	char Name[NAME_LENGTH];
+	char Name[24];
 	int8 boxItemID_len;
 #if PACKETVER_MAIN_NUM >= 20181121 || PACKETVER_RE_NUM >= 20180704 || PACKETVER_ZERO_NUM >= 20181114
 	uint32 BoxItemID;
@@ -1050,7 +1050,7 @@ struct PACKET_ZC_BROADCASTING_SPECIAL_ITEM_OBTAIN_item {
 	uint16 ItemID;
 #endif
 	int8 len;
-	char Name[NAME_LENGTH];
+	char Name[24];
 	int8 boxItemID_len;
 #if PACKETVER_MAIN_NUM >= 20181121 || PACKETVER_RE_NUM >= 20180704 || PACKETVER_ZERO_NUM >= 20181114
 	uint32 BoxItemID;
@@ -1072,9 +1072,9 @@ struct packet_item_drop_announce {
 	uint16 ItemID;
 #endif
 	int8 len;
-	char Name[NAME_LENGTH];
+	char Name[24];
 	char monsterNameLen;
-	char monsterName[NAME_LENGTH];
+	char monsterName[24];
 } __attribute__((packed));
 
 struct packet_cart_additem_ack {
@@ -1810,8 +1810,8 @@ struct PACKET_ZC_ACK_REMOVE_ITEM_MAIL {
 struct PACKET_CZ_SEND_MAIL {
 	int16 PacketType;
 	int16 PacketLength;
-	char receiveName[24];
-	char senderName[24];
+	char receiveName[NAME_LENGTH];
+	char senderName[NAME_LENGTH];
 	int64 zeny;
 	int16 Titlelength;
 	int16 TextcontentsLength;
@@ -1829,7 +1829,7 @@ struct PACKET_ZC_WRITE_MAIL_RESULT {
 #if PACKETVER >= 20140423
 struct PACKET_CZ_CHECKNAME1 {
 	int16 PacketType;
-	char Name[24];
+	char Name[NAME_LENGTH];
 } __attribute__((packed));
 DEFINE_PACKET_HEADER(CZ_CHECKNAME1, 0x0a13)
 #endif  // PACKETVER >= 20140423
@@ -1837,7 +1837,7 @@ DEFINE_PACKET_HEADER(CZ_CHECKNAME1, 0x0a13)
 #if PACKETVER_MAIN_NUM >= 20201104 || PACKETVER_RE_NUM >= 20211103 || PACKETVER_ZERO_NUM >= 20201118
 struct PACKET_CZ_CHECKNAME2 {
 	int16 PacketType;
-	char Name[24];
+	char Name[NAME_LENGTH];
 	char own_char;
 } __attribute__((packed));
 DEFINE_PACKET_HEADER(CZ_CHECKNAME2, 0x0b97)
@@ -1849,7 +1849,7 @@ struct PACKET_ZC_CHECKNAME {
 	int32 CharId;
 	int16 Class;
 	int16 BaseLevel;
-	char Name[24];
+	char Name[NAME_LENGTH];
 } __attribute__((packed));
 DEFINE_PACKET_HEADER(ZC_CHECKNAME, 0x0a51)
 #elif PACKETVER >= 20141119
@@ -1874,7 +1874,7 @@ struct maillistinfo {
 	int64 MailID;
 	int8 Isread;
 	uint8 type;
-	char SenderName[24];
+	char SenderName[NAME_LENGTH];
 #if PACKETVER < 20170419
 	int32 regDateTime;
 #endif
@@ -2095,8 +2095,8 @@ struct PACKET_ZC_CLANINFO {
 	int16 PacketType;
 	int16 PacketLength;
 	uint32 ClanID;
-	char ClanName[NAME_LENGTH];
-	char MasterName[NAME_LENGTH];
+	char ClanName[CLAN_NAME_LENGTH];
+	char MasterName[CLAN_NAME_LENGTH];
 	char Map[MAP_NAME_LENGTH_EXT];
 	uint8 AllyCount;
 	uint8 AntagonistCount;
@@ -3650,7 +3650,7 @@ struct PACKET_ZC_ACK_BAN_GUILD1 {
 	int16 packetType;
 	char name[NAME_LENGTH];
 	char reason[40];
-	char account_name[NAME_LENGTH];
+	char account_name[ACCOUNT_NAME_LENGTH];
 } __attribute__((packed));
 
 struct PACKET_ZC_ACK_BAN_GUILD2 {
@@ -4085,7 +4085,7 @@ DEFINE_PACKET_HEADER(ZC_BAN_LIST, 0x0163);
 #else
 struct PACKET_ZC_BAN_LIST_sub {
 	char char_name[NAME_LENGTH];
-	char account_name[NAME_LENGTH];
+	char account_name[ACCOUNT_NAME_LENGTH];
 	char message[40];
 } __attribute__((packed));
 
@@ -4247,7 +4247,7 @@ struct SKILLDATA {
 	uint16 level;
 	uint16 sp;
 	uint16 range2;
-	char name[NAME_LENGTH];
+	char name[CLIENT_SKILL_NAME_LENGTH];
 	uint8 upFlag;
 } __attribute__((packed));
 #endif
@@ -4551,7 +4551,7 @@ struct PACKET_ZC_AUTORUN_SKILL {
 	uint16 skill_lv;
 	uint16 skill_sp;
 	uint16 skill_range;
-	char skill_name[NAME_LENGTH];
+	char skill_name[CLIENT_SKILL_NAME_LENGTH];
 	char up_flag;
 } __attribute__((packed));
 DEFINE_PACKET_HEADER(ZC_AUTORUN_SKILL, 0x0147);
@@ -4868,7 +4868,7 @@ struct PACKET_ZC_POSITION_ID_NAME_INFO {
 	int16 PacketLength;
 	struct {
 		int positionID;
-		char posName[NAME_LENGTH];
+		char posName[GUILD_POSITION_NAME_LENGTH];
 	} posInfo[MAX_GUILDPOSITION];
 } __attribute__((packed));
 DEFINE_PACKET_HEADER(ZC_POSITION_ID_NAME_INFO, 0x0166);
@@ -4893,7 +4893,7 @@ struct GUILD_SKILLDATA {
 	uint16 level;
 	uint16 sp;
 	uint16 range2;
-	char name[NAME_LENGTH];
+	char name[CLIENT_SKILL_NAME_LENGTH];
 	uint8 upFlag;
 } __attribute__((packed));
 
@@ -5323,7 +5323,7 @@ DEFINE_PACKET_HEADER(ZC_GRADE_ENCHANT_ACK, 0x0b5d);
 #if PACKETVER_MAIN_NUM >= 20200916 || PACKETVER_RE_NUM >= 20200723 || PACKETVER_ZERO_NUM >= 20221024
 struct PACKET_ZC_GRADE_ENCHANT_BROADCAST_RESULT {
 	int16 packetType;
-	char name[NAME_LENGTH];
+	char name[24];
 	uint32 itemId;
 	int16 grade;
 	int8 status;
@@ -5563,7 +5563,7 @@ DEFINE_PACKET_HEADER(ZC_PLAY_NPC_BGM, 0x0b8c)
 #elif PACKETVER >= 20091201
 struct PACKET_ZC_PLAY_NPC_BGM {
 	int16 PacketType;
-	char bgm[NAME_LENGTH];
+	char bgm[CLIENT_RESOURCE_NAME_LENGTH];
 } __attribute__((packed));
 DEFINE_PACKET_HEADER(ZC_PLAY_NPC_BGM, 0x07fe)
 #endif  // PACKETVER >= 20091201

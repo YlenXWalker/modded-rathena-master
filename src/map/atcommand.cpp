@@ -656,7 +656,7 @@ ACMD_FUNC(where)
 	nullpo_retr(-1, sd);
 	memset(atcmd_player_name, '\0', sizeof atcmd_player_name);
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", atcmd_player_name) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", atcmd_player_name) < 1) {
 		clif_displaymessage(fd, msg_txt(sd,910)); // Please enter a player name (usage: @where <char name>).
 		return -1;
 	}
@@ -687,7 +687,7 @@ ACMD_FUNC(jumpto)
 
 	memset(atcmd_player_name, '\0', sizeof(atcmd_player_name));
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", atcmd_player_name) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", atcmd_player_name) < 1) {
 		clif_displaymessage(fd, msg_txt(sd,911)); // Please enter a player name (usage: @jumpto/@warpto/@goto <char name/ID>).
 		return -1;
 	}
@@ -783,10 +783,10 @@ ACMD_FUNC(who) {
 
 	if (strstr(command, "map") != nullptr) {
 		char map_name[MAP_NAME_LENGTH_EXT] = "";
-		if (sscanf(message, "%15s %23s", map_name, player_name) < 1 || (map_id = map_mapname2mapid(map_name)) < 0)
+		if (sscanf(message, "%15s %" CHARACTER_NAME_SCAN_WIDTH "s", map_name, player_name) < 1 || (map_id = map_mapname2mapid(map_name)) < 0)
 			map_id = sd->m;
 	} else {
-		sscanf(message, "%23s", player_name);
+		sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "s", player_name);
 	}
 
 	if (strstr(command, "2") != nullptr)
@@ -2328,16 +2328,16 @@ ACMD_FUNC(monster)
 			clif_displaymessage(fd, msg_txt(sd,80)); // Give the display name or monster name/id please.
 			return -1;
 	}
-	if (sscanf(message, "\"%23[^\"]\" %23s %11d", name, monster, &number) > 1 ||
-		sscanf(message, "%23s \"%23[^\"]\" %11d", monster, name, &number) > 1) {
+	if (sscanf(message, "\"%" CHARACTER_NAME_SCAN_WIDTH "[^\"]\" %" CHARACTER_NAME_SCAN_WIDTH "s %11d", name, monster, &number) > 1 ||
+		sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "s \"%" CHARACTER_NAME_SCAN_WIDTH "[^\"]\" %11d", monster, name, &number) > 1) {
 		//All data can be left as it is.
-	} else if ((count=sscanf(message, "%23s %11d %23s", monster, &number, name)) > 1) {
+	} else if ((count=sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "s %11d %" CHARACTER_NAME_SCAN_WIDTH "s", monster, &number, name)) > 1) {
 		//Here, it is possible name was not given and we are using monster for it.
 		if (count < 3) //Blank mob's name.
 			name[0] = '\0';
-	} else if (sscanf(message, "%23s %23s %11d", name, monster, &number) > 1) {
+	} else if (sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "s %" CHARACTER_NAME_SCAN_WIDTH "s %11d", name, monster, &number) > 1) {
 		//All data can be left as it is.
-	} else if (sscanf(message, "%23s", monster) > 0) {
+	} else if (sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "s", monster) > 0) {
 		//As before, name may be already filled.
 		name[0] = '\0';
 	} else {
@@ -3381,7 +3381,7 @@ ACMD_FUNC(recall) {
 
 	memset(atcmd_player_name, '\0', sizeof(atcmd_player_name));
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", atcmd_player_name) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", atcmd_player_name) < 1) {
 		clif_displaymessage(fd, msg_txt(sd,1018)); // Please enter a player name (usage: @recall <char name/ID>).
 		return -1;
 	}
@@ -3430,7 +3430,7 @@ ACMD_FUNC(char_block)
 
 	memset(atcmd_player_name, '\0', sizeof(atcmd_player_name));
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", atcmd_player_name) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", atcmd_player_name) < 1) {
 		sprintf(atcmd_output, msg_txt(sd, 1021), command); // Please enter a player name (usage: %s <char name>).
 		clif_displaymessage(fd, atcmd_output);
 		return -1;
@@ -3457,7 +3457,7 @@ ACMD_FUNC(ban)
 	memset(atcmd_output, '\0', sizeof(atcmd_output));
 	memset(atcmd_player_name, '\0', sizeof(atcmd_player_name));
 
-	if (!message || !*message || sscanf(message, "%255s %23[^\n]", atcmd_output, atcmd_player_name) < 2) {
+	if (!message || !*message || sscanf(message, "%255s %" CHARACTER_NAME_SCAN_WIDTH "[^\n]", atcmd_output, atcmd_player_name) < 2) {
 		sprintf(output, msg_txt(sd,1022), command); // Please enter ban time and a player name (usage: %s <time> <char name>).
 		clif_displaymessage(fd, output);
 		return -1;
@@ -3502,7 +3502,7 @@ ACMD_FUNC(char_ban)
 	memset(atcmd_output, '\0', sizeof(atcmd_output));
 	memset(atcmd_player_name, '\0', sizeof(atcmd_player_name));
 
-	if (!message || !*message || sscanf(message, "%255s %23[^\n]", atcmd_output, atcmd_player_name) < 2) {
+	if (!message || !*message || sscanf(message, "%255s %" CHARACTER_NAME_SCAN_WIDTH "[^\n]", atcmd_output, atcmd_player_name) < 2) {
 		sprintf(output, msg_txt(sd,1022), command); // Please enter ban time and a player name (usage: %s <time> <char name>).
 		clif_displaymessage(fd, output);
 		return -1;
@@ -3542,7 +3542,7 @@ ACMD_FUNC(char_unblock)
 
 	memset(atcmd_player_name, '\0', sizeof(atcmd_player_name));
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", atcmd_player_name) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", atcmd_player_name) < 1) {
 		sprintf(atcmd_output, msg_txt(sd, 1021), command); // Please enter a player name (usage: %s <char name>).
 		clif_displaymessage(fd, atcmd_output);
 		return -1;
@@ -3565,7 +3565,7 @@ ACMD_FUNC(unban){
 	memset(atcmd_output, '\0', sizeof(atcmd_output));
 	memset(atcmd_player_name, '\0', sizeof(atcmd_player_name));
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", atcmd_player_name) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", atcmd_player_name) < 1) {
 		sprintf(atcmd_output, msg_txt(sd,435), command); // Please enter a player name (usage: %s <char name>).
 		clif_displaymessage(fd, atcmd_output);
 		return -1;
@@ -3588,7 +3588,7 @@ ACMD_FUNC(char_unban){
 	memset(atcmd_output, '\0', sizeof(atcmd_output));
 	memset(atcmd_player_name, '\0', sizeof(atcmd_player_name));
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", atcmd_player_name) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", atcmd_player_name) < 1) {
 		sprintf(atcmd_output, msg_txt(sd,435), command); // Please enter a player name (usage: %s <char name>).
 		clif_displaymessage(fd, atcmd_output);
 		return -1;
@@ -3753,7 +3753,7 @@ ACMD_FUNC(kick)
 
 	memset(atcmd_player_name, '\0', sizeof(atcmd_player_name));
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", atcmd_player_name) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", atcmd_player_name) < 1) {
 		clif_displaymessage(fd, msg_txt(sd,1026)); // Please enter a player name (usage: @kick <char name/ID>).
 		return -1;
 	}
@@ -3959,7 +3959,7 @@ ACMD_FUNC(party)
 
 	memset(party, '\0', sizeof(party));
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", party) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", party) < 1) {
 		clif_displaymessage(fd, msg_txt(sd,1029)); // Please enter a party name (usage: @party <party_name>).
 		return -1;
 	}
@@ -3985,7 +3985,7 @@ ACMD_FUNC(guild)
 		return -1;
 	}
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", guild) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", guild) < 1) {
 		clif_displaymessage(fd, msg_txt(sd,1030)); // Please enter a guild name (usage: @guild <guild_name>).
 		return -1;
 	}
@@ -4234,7 +4234,7 @@ ACMD_FUNC(guildrecall)
 	memset(guild_name, '\0', sizeof(guild_name));
 	memset(atcmd_output, '\0', sizeof(atcmd_output));
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", guild_name) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", guild_name) < 1) {
 		clif_displaymessage(fd, msg_txt(sd,1034)); // Please enter a guild name/ID (usage: @guildrecall <guild_name/ID>).
 		return -1;
 	}
@@ -4295,7 +4295,7 @@ ACMD_FUNC(partyrecall)
 	memset(party_name, '\0', sizeof(party_name));
 	memset(atcmd_output, '\0', sizeof(atcmd_output));
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", party_name) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", party_name) < 1) {
 		clif_displaymessage(fd, msg_txt(sd,1035)); // Please enter a party name/ID (usage: @partyrecall <party_name/ID>).
 		return -1;
 	}
@@ -5101,7 +5101,7 @@ ACMD_FUNC(guildspy)
 		clif_displaymessage(fd, msg_txt(sd,1125)); // The mapserver has spy command support disabled.
 		return -1;
 	}
-	if (!message || !*message || sscanf(message, "%23[^\n]", guild_name) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", guild_name) < 1) {
 		clif_displaymessage(fd, msg_txt(sd,1126)); // Please enter a guild name/ID (usage: @guildspy <guild_name/ID>).
 		return -1;
 	}
@@ -5143,7 +5143,7 @@ ACMD_FUNC(partyspy)
 		return -1;
 	}
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", party_name) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", party_name) < 1) {
 		clif_displaymessage(fd, msg_txt(sd,1127)); // Please enter a party name/ID (usage: @partyspy <party_name/ID>).
 		return -1;
 	}
@@ -5245,7 +5245,7 @@ ACMD_FUNC(nuke)
 
 	memset(atcmd_player_name, '\0', sizeof(atcmd_player_name));
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", atcmd_player_name) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", atcmd_player_name) < 1) {
 		clif_displaymessage(fd, msg_txt(sd,1128)); // Please enter a player name (usage: @nuke <char name>).
 		return -1;
 	}
@@ -5559,7 +5559,7 @@ ACMD_FUNC(jail)
 
 	memset(atcmd_player_name, '\0', sizeof(atcmd_player_name));
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", atcmd_player_name) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", atcmd_player_name) < 1) {
 		clif_displaymessage(fd, msg_txt(sd,1134)); // Please enter a player name (usage: @jail <char_name>).
 		return -1;
 	}
@@ -5595,7 +5595,7 @@ ACMD_FUNC(unjail)
 
 	memset(atcmd_player_name, '\0', sizeof(atcmd_player_name));
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", atcmd_player_name) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", atcmd_player_name) < 1) {
 		clif_displaymessage(fd, msg_txt(sd,1135)); // Please enter a player name (usage: @unjail/@discharge <char_name>).
 		return -1;
 	}
@@ -5632,7 +5632,7 @@ ACMD_FUNC(jailfor) {
 
 	memset(atcmd_output, '\0', sizeof(atcmd_output));
 	
-	if (!message || !*message || sscanf(message, "%255s %23[^\n]",atcmd_output,atcmd_player_name) < 2) {
+	if (!message || !*message || sscanf(message, "%255s %" CHARACTER_NAME_SCAN_WIDTH "[^\n]",atcmd_output,atcmd_player_name) < 2) {
 		clif_displaymessage(fd, msg_txt(sd,400));	//Usage: @jailfor <time> <character name>
 		return -1;
 	}
@@ -5815,7 +5815,7 @@ ACMD_FUNC(disguiseguild)
 	memset(monster, '\0', sizeof(monster));
 	memset(guild, '\0', sizeof(guild));
 
-	if( !message || !*message || sscanf(message, "%23[^,], %23[^\r\n]", monster, guild) < 2 ) {
+	if( !message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^,], %" CHARACTER_NAME_SCAN_WIDTH "[^\r\n]", monster, guild) < 2 ) {
 		clif_displaymessage(fd, msg_txt(sd,1146)); // Please enter a mob name/ID and guild name/ID (usage: @disguiseguild <mob name/ID>, <guild name/ID>).
 		return -1;
 	}
@@ -5901,7 +5901,7 @@ ACMD_FUNC(undisguiseguild)
 
 	memset(guild_name, '\0', sizeof(guild_name));
 
-	if(!message || !*message || sscanf(message, "%23[^\n]", guild_name) < 1) {
+	if(!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", guild_name) < 1) {
 		clif_displaymessage(fd, msg_txt(sd,1147)); // Please enter guild name/ID (usage: @undisguiseguild <guild name/ID>).
 		return -1;
 	}
@@ -6189,7 +6189,7 @@ ACMD_FUNC(follow)
 
 	memset(atcmd_player_name, '\0', sizeof(atcmd_player_name));
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", atcmd_player_name) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", atcmd_player_name) < 1) {
 		if (sd->followtarget == -1)
 			return -1;
 
@@ -6517,7 +6517,7 @@ ACMD_FUNC(useskill)
 
 	memset(atcmd_player_name, '\0', sizeof(atcmd_player_name));
 
-	if(!message || !*message || sscanf(message, "%6hu %6hu %23[^\n]", &skill_id, &skill_lv, atcmd_player_name) != 3) {
+	if(!message || !*message || sscanf(message, "%6hu %6hu %" CHARACTER_NAME_SCAN_WIDTH "[^\n]", &skill_id, &skill_lv, atcmd_player_name) != 3) {
 		clif_displaymessage(fd, msg_txt(sd,1165)); // Usage: @useskill <skill ID> <skill level> <char name>
 		return -1;
 	}
@@ -6652,7 +6652,7 @@ ACMD_FUNC(skilltree)
 
 	memset(atcmd_player_name, '\0', sizeof(atcmd_player_name));
 
-	if(!message || !*message || sscanf(message, "%6hu %23[^\n]", &skill_id, atcmd_player_name) != 2) {
+	if(!message || !*message || sscanf(message, "%6hu %" CHARACTER_NAME_SCAN_WIDTH "[^\n]", &skill_id, atcmd_player_name) != 2) {
 		clif_displaymessage(fd, msg_txt(sd,1167)); // Usage: @skilltree <skill ID> <char name>
 		return -1;
 	}
@@ -6724,7 +6724,7 @@ ACMD_FUNC(marry)
 
 	memset(atcmd_player_name, '\0', sizeof(atcmd_player_name));
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", atcmd_player_name) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", atcmd_player_name) < 1) {
 		clif_displaymessage(fd, msg_txt(sd,1172)); // Usage: @marry <char name>
 		return -1;
 	}
@@ -6884,7 +6884,7 @@ ACMD_FUNC(changegm)
 		return -1;
 	}
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", atcmd_player_name) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", atcmd_player_name) < 1) {
 		clif_displaymessage(fd, msg_txt(sd,1183)); // Usage: @changegm <guild_member_name>
 		return -1;
 	}
@@ -6926,7 +6926,7 @@ ACMD_FUNC(changeleader)
 
 	memset(atcmd_player_name, '\0', sizeof(atcmd_player_name));
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", atcmd_player_name) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", atcmd_player_name) < 1) {
 		clif_displaymessage(fd, msg_txt(sd,1185)); // Usage: @changeleader <party_member_name>
 		return -1;
 	}
@@ -7685,7 +7685,7 @@ ACMD_FUNC(summon)
 
 	nullpo_retr(-1, sd);
 
-	if (!message || !*message || sscanf(message, "%23s %11d", name, &duration) < 1)
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "s %11d", name, &duration) < 1)
 	{
 		clif_displaymessage(fd, msg_txt(sd,1225)); // Please enter a monster name (usage: @summon <monster name> {duration}).
 		return -1;
@@ -7759,7 +7759,7 @@ ACMD_FUNC(trade)
 
 	memset(atcmd_player_name, '\0', sizeof(atcmd_player_name));
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", atcmd_player_name) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", atcmd_player_name) < 1) {
 		clif_displaymessage(fd, msg_txt(sd,1230)); // Please enter a player name (usage: @trade <char name>).
 		return -1;
 	}
@@ -7813,7 +7813,7 @@ ACMD_FUNC(unmute)
 
 	memset(atcmd_player_name, '\0', sizeof(atcmd_player_name));
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", atcmd_player_name) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", atcmd_player_name) < 1) {
 		clif_displaymessage(fd, msg_txt(sd,1234)); // Please enter a player name (usage: @unmute <char name>).
 		return -1;
 	}
@@ -7912,7 +7912,7 @@ ACMD_FUNC(mute)
 
 	memset(atcmd_player_name, '\0', sizeof(atcmd_player_name));
 
-	if (!message || !*message || sscanf(message, "%11d %23[^\n]", &manner, atcmd_player_name) < 1) {
+	if (!message || !*message || sscanf(message, "%11d %" CHARACTER_NAME_SCAN_WIDTH "[^\n]", &manner, atcmd_player_name) < 1) {
 		clif_displaymessage(fd, msg_txt(sd,1237)); // Usage: @mute <time> <char name>
 		return -1;
 	}
@@ -8986,7 +8986,7 @@ ACMD_FUNC(sizeguild)
 
 	memset(guild, '\0', sizeof(guild));
 
-	if( !message || !*message || sscanf(message, "%11d %23[^\n]", &size, guild) < 2 ) {
+	if( !message || !*message || sscanf(message, "%11d %" CHARACTER_NAME_SCAN_WIDTH "[^\n]", &size, guild) < 2 ) {
 		clif_displaymessage(fd, msg_txt(sd,1304)); // Please enter guild name/ID (usage: @sizeguild <size> <guild name/ID>).
 		return -1;
 	}
@@ -9219,7 +9219,7 @@ ACMD_FUNC(invite)
 	memset(atcmd_player_name, '\0', sizeof(atcmd_player_name));
 	memset(atcmd_output, '\0', sizeof(atcmd_output));
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", atcmd_player_name) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", atcmd_player_name) < 1) {
 		sprintf(atcmd_output, msg_txt(sd, 435), command); // Please enter a player name (usage: %s <char name>).
 		clif_displaymessage(fd, atcmd_output);
 		return -1;
@@ -9291,7 +9291,7 @@ ACMD_FUNC(duel)
 			memset(atcmd_player_name, '\0', sizeof(atcmd_player_name));
 			memset(atcmd_output, '\0', sizeof(atcmd_output));
 
-			if (sscanf(message, "%23[^\n]", atcmd_player_name) < 1) {
+			if (sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", atcmd_player_name) < 1) {
 				sprintf(atcmd_output, msg_txt(sd, 435), command); // Please enter a player name (usage: %s <char name>).
 				clif_displaymessage(fd, atcmd_output);
 				return -1;
@@ -9460,7 +9460,7 @@ ACMD_FUNC(clone)
 
 	memset(atcmd_player_name, '\0', sizeof(atcmd_player_name));
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", atcmd_player_name) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", atcmd_player_name) < 1) {
 		clif_displaymessage(sd->fd,msg_txt(sd,1323)); // You must enter a player name or ID.
 		return 0;
 	}
@@ -10144,7 +10144,7 @@ ACMD_FUNC(accinfo) {
 	char query[NAME_LENGTH];
 
 	if (!message || !*message || strlen(message) > NAME_LENGTH
-		|| ( sscanf(message, "%23s", query) < 1))
+		|| ( sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "s", query) < 1))
 	{
 		clif_displaymessage(fd, msg_txt(sd,1365)); // Usage: @accinfo/@accountinfo <account_id/char name>
 		clif_displaymessage(fd, msg_txt(sd,1366)); // You may search partial name by making use of '%' in the search, ex. "@accinfo %Mario%" lists all characters whose name contains "Mario".
@@ -10656,7 +10656,7 @@ ACMD_FUNC(vip) {
 
 	memset(atcmd_output, '\0', sizeof(atcmd_output));
 	
-	if (!message || !*message || sscanf(message, "%255s %23[^\n]",atcmd_output,atcmd_player_name) < 2) {
+	if (!message || !*message || sscanf(message, "%255s %" CHARACTER_NAME_SCAN_WIDTH "[^\n]",atcmd_output,atcmd_player_name) < 2) {
 		clif_displaymessage(fd, msg_txt(sd,700));	//Usage: @vip <timef> <character name>
 		return -1;
 	}
@@ -10749,7 +10749,7 @@ ACMD_FUNC(fullstrip) {
 
 	memset(atcmd_player_name, '\0', sizeof(atcmd_player_name));
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", atcmd_player_name) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", atcmd_player_name) < 1) {
 		clif_displaymessage(fd, msg_txt(sd,349)); // Please enter a player name (usage: @fullstrip/@warpto/@goto <char name/ID>).
 		return -1;
 	}
@@ -10861,7 +10861,7 @@ ACMD_FUNC(cloneequip) {
 	memset(atcmd_player_name, '\0', sizeof(atcmd_player_name));
 	memset(atcmd_output, '\0', sizeof(atcmd_output));
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", atcmd_player_name) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", atcmd_player_name) < 1) {
 		sprintf(atcmd_output, msg_txt(sd, 735), command); // Usage: %s <char name/ID>
 		clif_displaymessage(fd, atcmd_output);
 		return -1;
@@ -10934,7 +10934,7 @@ ACMD_FUNC(clonestat) {
 	memset(atcmd_player_name, '\0', sizeof(atcmd_player_name));
 	memset(atcmd_output, '\0', sizeof(atcmd_output));
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", atcmd_player_name) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", atcmd_player_name) < 1) {
 		sprintf(atcmd_output, msg_txt(sd, 735), command); // Usage: %s <char name/ID>
 		clif_displaymessage(fd, atcmd_output);
 		return -1;
@@ -11041,7 +11041,7 @@ ACMD_FUNC(adopt)
 	memset(atcmd_output, '\0', sizeof(atcmd_output));
 	memset(atcmd_player_name, '\0', sizeof(atcmd_player_name));
 
-	if (!message || !*message || sscanf(message, "%23[^\n]", atcmd_player_name) < 1) {
+	if (!message || !*message || sscanf(message, "%" CHARACTER_NAME_SCAN_WIDTH "[^\n]", atcmd_player_name) < 1) {
 		sprintf(atcmd_output, msg_txt(sd, 435), command); // Please enter a player name (usage: %s <char name>).
 		clif_displaymessage(fd, atcmd_output);
 		return -1;
@@ -12039,8 +12039,8 @@ bool is_atcommand(const int32 fd, map_session_data* sd, const char* message, int
 		int32 n;
 
 		//Checks to see if #command has a name or a name + parameters.
-		if ((n = sscanf(message, "%255s \"%23[^\"]\" %255[^\n]", command, charname, params)) < 2
-		 && (n = sscanf(message, "%255s %23s %255[^\n]", command, charname, params)) < 2
+		if ((n = sscanf(message, "%255s \"%" CHARACTER_NAME_SCAN_WIDTH "[^\"]\" %255[^\n]", command, charname, params)) < 2
+		 && (n = sscanf(message, "%255s %" CHARACTER_NAME_SCAN_WIDTH "s %255[^\n]", command, charname, params)) < 2
 		) {
 			if (pc_get_group_level(sd) == 0) {
 				if (n < 1)

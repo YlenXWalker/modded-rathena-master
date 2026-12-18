@@ -61,9 +61,9 @@ std::shared_ptr<struct clan> inter_clan_fromsql(int32 clan_id){
 
 	clan->id = clan_id;
 	Sql_GetData( sql_handle,  0, &data, &len );
-	memcpy( clan->name, data, std::min( len, static_cast<decltype(len)>( NAME_LENGTH ) ) );
+	safestrncpy( clan->name, data, sizeof( clan->name ) );
 	Sql_GetData( sql_handle,  1, &data, &len );
-	memcpy( clan->master, data, std::min( len, static_cast<decltype(len)>( NAME_LENGTH ) ) );
+	safestrncpy( clan->master, data, sizeof( clan->master ) );
 	Sql_GetData( sql_handle,  2, &data, &len );
 	memcpy( clan->map, data, std::min( len, static_cast<decltype(len)>( MAP_NAME_LENGTH_EXT ) ) );
 	Sql_GetData(sql_handle,  3, &data, nullptr); clan->max_member = atoi(data);
@@ -87,7 +87,7 @@ std::shared_ptr<struct clan> inter_clan_fromsql(int32 clan_id){
 
 		Sql_GetData(sql_handle, 0, &data, nullptr); a->opposition = atoi(data);
 		Sql_GetData(sql_handle, 1, &data, nullptr); a->clan_id = atoi(data);
-		Sql_GetData(sql_handle, 2, &data, &len); memcpy(a->name, data, zmin(len, NAME_LENGTH));
+		Sql_GetData(sql_handle, 2, &data, &len); safestrncpy(a->name, data, sizeof(a->name));
 	}
 
 	clan_db[clan->id] = clan;

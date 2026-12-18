@@ -26,7 +26,7 @@ struct npc_timerevent_list {
 };
 
 struct npc_label_list {
-	char name[NAME_LENGTH+1];
+	char name[SCRIPT_LABEL_LENGTH + 1];
 	int32 pos;
 };
 
@@ -161,8 +161,8 @@ struct npc_data : public block_list {
 	status_change sc; //They can't have status changes, but.. they want the visual opt values.
 	npc_data *master_nd;
 	int16 class_,speed;
-	char name[NPC_NAME_LENGTH+1];// display name
-	char exname[NPC_NAME_LENGTH+1];// unique npc name
+	char name[NPC_DISPLAY_NAME_LENGTH]; ///< Visible name, independent of the script identifier.
+	char exname[NPC_NAME_LENGTH + 1]; ///< Unique NPC script identifier.
 	int32 chat_id,touching_id;
 	uint32 next_walktime;
 	int32 instance_id;

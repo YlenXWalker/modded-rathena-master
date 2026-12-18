@@ -46,7 +46,7 @@ int32 chrif_isconnected(void);
 
 extern int32 chrif_connected;
 extern int32 other_mapserver_count;
-extern char charserver_name[NAME_LENGTH];
+extern char charserver_name[SERVER_LABEL_LENGTH];
 
 struct auth_node* chrif_search(uint32 account_id);
 struct auth_node* chrif_auth_check(uint32 account_id, uint32 char_id, enum sd_state state);

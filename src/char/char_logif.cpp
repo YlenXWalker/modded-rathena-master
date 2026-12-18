@@ -741,7 +741,7 @@ int32 chlogif_parse_AccInfoAck(int32 fd) {
 		}
 
 		mapif_accinfo_ack( success, RFIFOL( fd, 2 ), RFIFOL( fd, 6 ), RFIFOL( fd, 10 ), RFIFOL( fd, 14 ), RFIFOL( fd, 19 ), RFIFOL( fd, 23 ), RFIFOL( fd, 27 ), RFIFOCP( fd, 31 ), RFIFOCP( fd, 71 ), RFIFOCP( fd, 87 ), RFIFOCP( fd, 111 ), RFIFOCP( fd, 122 ) );
-		RFIFOSKIP(fd,122+NAME_LENGTH);
+		RFIFOSKIP(fd,122+ACCOUNT_NAME_LENGTH);
 	}
 	return 1;
 }

@@ -4721,11 +4721,11 @@
 	//parseable_packet(0x0281,4,nullptr,0); // CZ_GANGSI_RANK
 // Clients after 2018-03-07bRagexeRE do not have shuffled packets anymore
 #elif PACKETVER > 20180307
-	parseable_packet(0x0202,26,clif_parse_FriendsListAdd,2);
+	parseable_packet(0x0202,2+NAME_LENGTH,clif_parse_FriendsListAdd,2);
 	parseable_packet(0x022D,5,clif_parse_HomMenu,2,4);
 	parseable_packet(0x023B,36,clif_parse_StoragePassword,0);
 	//parseable_packet(0x0281,4,nullptr,0); // CZ_GANGSI_RANK
-	parseable_packet(0x02C4,26,clif_parse_PartyInvite2,2);
+	parseable_packet(0x02C4,2+NAME_LENGTH,clif_parse_PartyInvite2,2);
 	parseable_packet(0x035F,5,clif_parse_WalkToXY,2);
 	parseable_packet(0x0360,6,clif_parse_TickSend,2);
 	parseable_packet(0x0361,5,clif_parse_ChangeDir,2,4);

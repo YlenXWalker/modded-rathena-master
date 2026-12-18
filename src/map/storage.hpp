@@ -44,7 +44,7 @@ enum e_guild_storage_log : uint16 {
 struct guild_log_entry{
 	uint32 id;
 	char name[NAME_LENGTH];
-	char time[NAME_LENGTH];
+	char time[CLIENT_TIMESTAMP_LENGTH];
 	struct item item;
 	int16 amount;
 };

@@ -15029,7 +15029,7 @@ BUILDIN_FUNC(petloot)
 BUILDIN_FUNC(getinventorylist)
 {
 	TBL_PC *sd;
-	char card_var[NAME_LENGTH], randopt_var[50];
+	char card_var[SCRIPT_TOKEN_LENGTH], randopt_var[50];
 	int32 i,j=0,k;
 
 	if (!script_charid2sd(2,sd))
@@ -19887,53 +19887,48 @@ BUILDIN_FUNC(getunitname)
 BUILDIN_FUNC(setunitname)
 {
 	block_list* bl = nullptr;
-	TBL_MOB* md = nullptr;
-	TBL_HOM* hd = nullptr;
-	TBL_PET* pd = nullptr;
-
-	if(!script_rid2bl(2,bl))
-	{
+	if (!script_rid2bl(2, bl)) {
 		script_pushconststr(st, "Unknown");
 		return SCRIPT_CMD_FAILURE;
 	}
-
+	const char* name = script_getstr(st, 3);
 	switch (bl->type) {
-		case BL_MOB:  md = map_id2md(bl->id); break;
-		case BL_HOM:  hd = map_id2hd(bl->id); break;
-		case BL_PET:  pd = map_id2pd(bl->id); break;
+		case BL_MOB: {
+			auto* md = static_cast<mob_data*>(bl);
+			safestrncpy(md->name, name, sizeof(md->name));
+			break;
+		}
+		case BL_HOM: {
+			auto* hd = static_cast<homun_data*>(bl);
+			safestrncpy(hd->homunculus.name, name, sizeof(hd->homunculus.name));
+			if (hd->master) clif_hominfo(hd->master, hd, 0);
+			break;
+		}
+		case BL_PET: {
+			auto* pd = static_cast<pet_data*>(bl);
+			safestrncpy(pd->pet.name, name, sizeof(pd->pet.name));
+			if (pd->master) clif_send_petstatus(*pd->master, *pd);
+			break;
+		}
+		case BL_MER: {
+			auto* md = static_cast<s_mercenary_data*>(bl);
+			safestrncpy(md->mercenary.name, name, sizeof(md->mercenary.name));
+			if (md->master) clif_mercenary_info(md->master);
+			break;
+		}
+		case BL_ELEM: {
+			auto* ed = static_cast<s_elemental_data*>(bl);
+			safestrncpy(ed->elemental.name, name, sizeof(ed->elemental.name));
+			break;
+		}
+		case BL_NPC:
+			npc_setdisplayname(static_cast<npc_data*>(bl), name);
+			return SCRIPT_CMD_SUCCESS;
 		default:
 			ShowWarning("buildin_setunitname: Invalid object type!\n");
 			return SCRIPT_CMD_FAILURE;
 	}
-
-	switch (bl->type) {
-		case BL_MOB:
-			if (!md) {
-				ShowWarning("buildin_setunitname: Error in finding object BL_MOB!\n");
-				return SCRIPT_CMD_FAILURE;
-			}
-			safestrncpy(md->name, script_getstr(st, 3), NAME_LENGTH);
-			break;
-		case BL_HOM:
-			if (!hd) {
-				ShowWarning("buildin_setunitname: Error in finding object BL_HOM!\n");
-				return SCRIPT_CMD_FAILURE;
-			}
-			safestrncpy(hd->homunculus.name, script_getstr(st, 3), NAME_LENGTH);
-			break;
-		case BL_PET:
-			if (!pd) {
-				ShowWarning("buildin_setunitname: Error in finding object BL_PET!\n");
-				return SCRIPT_CMD_FAILURE;
-			}
-			safestrncpy(pd->pet.name, script_getstr(st, 3), NAME_LENGTH);
-			break;
-		default:
-			ShowWarning("buildin_setunitname: Unknown object type!\n");
-			return SCRIPT_CMD_FAILURE;
-	}
-	clif_name_area(bl); // Send update to client.
-
+	clif_name_area(bl);
 	return SCRIPT_CMD_SUCCESS;
 }
 
@@ -27951,6 +27946,20 @@ BUILDIN_FUNC(getnamecolor)
 	return SCRIPT_CMD_SUCCESS;
 }
 
+BUILDIN_FUNC(setnpcdisplayname){
+	const char* name = script_getstr( st, 2 );
+	npc_data* nd = npc_name2id( name );
+
+	if( nd == nullptr ){
+		ShowError( "buildin_setnpcdisplayname: NPC '%s' not found.\n", name );
+		return SCRIPT_CMD_FAILURE;
+	}
+
+	npc_setdisplayname( nd, script_getstr( st, 3 ) );
+
+	return SCRIPT_CMD_SUCCESS;
+}
+
 #include <custom/script.inc>
 
 // declarations that were supposed to be exported from npc_chat.cpp
@@ -28732,6 +28741,7 @@ struct script_function buildin_func[] = {
 
 	BUILDIN_DEF(setnamecolor, "v?"),
 	BUILDIN_DEF(getnamecolor, "?"),
+	BUILDIN_DEF(setnpcdisplayname, "ss"),
 
 #include <custom/script_def.inc>
 

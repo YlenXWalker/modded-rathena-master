@@ -61,14 +61,14 @@ unsigned long loginlog_failedattempts(uint32 ip, uint32 minutes) {
  * @param message:
  */
 void login_log(uint32 ip, const char* username, int32 rcode, const char* message) {
-	char esc_username[NAME_LENGTH*2+1];
+	char esc_username[ACCOUNT_NAME_LENGTH*2+1];
 	char esc_message[255*2+1];
 	int32 retcode;
 
 	if( !enabled )
 		return;
 
-	Sql_EscapeStringLen(sql_handle, esc_username, username, strnlen(username, NAME_LENGTH));
+	Sql_EscapeStringLen(sql_handle, esc_username, username, strnlen(username, ACCOUNT_NAME_LENGTH));
 	Sql_EscapeStringLen(sql_handle, esc_message, message, strnlen(message, 255));
 
 	retcode = Sql_Query(sql_handle,

@@ -3,6 +3,7 @@
 
 #include "int_mercenary.hpp"
 
+#include <cinttypes>
 #include <cstdlib>
 #include <cstring>
 
@@ -71,11 +72,13 @@ bool mercenary_owner_delete(uint32 char_id)
 
 bool mapif_mercenary_save(struct s_mercenary* merc)
 {
+	char escaped_name[NAME_LENGTH * 2 + 1];
+	Sql_EscapeStringLen(sql_handle, escaped_name, merc->name, strnlen(merc->name, sizeof(merc->name)));
 	if( merc->mercenary_id == 0 )
 	{ // Create new DB entry
 		if( SQL_ERROR == Sql_Query(sql_handle,
-			"INSERT INTO `%s` (`char_id`,`class`,`hp`,`sp`,`kill_counter`,`life_time`) VALUES ('%d','%d','%u','%u','%u','%" PRtf "')",
-			schema_config.mercenary_db, merc->char_id, merc->class_, merc->hp, merc->sp, merc->kill_count, merc->life_time) )
+			"INSERT INTO `%s` (`char_id`,`class`,`hp`,`sp`,`kill_counter`,`life_time`,`name`) VALUES ('%d','%d','%u','%u','%u','%" PRtf "','%s')",
+			schema_config.mercenary_db, merc->char_id, merc->class_, merc->hp, merc->sp, merc->kill_count, merc->life_time, escaped_name) )
 		{
 			Sql_ShowDebug(sql_handle);
 			return false;
@@ -84,8 +87,8 @@ bool mapif_mercenary_save(struct s_mercenary* merc)
 			merc->mercenary_id = (int32)Sql_LastInsertId(sql_handle);
 	}
 	else if( SQL_ERROR == Sql_Query(sql_handle,
-		"UPDATE `%s` SET `char_id` = '%d', `class` = '%d', `hp` = '%u', `sp` = '%u', `kill_counter` = '%u', `life_time` = '%" PRtf "' WHERE `mer_id` = '%d'",
-		schema_config.mercenary_db, merc->char_id, merc->class_, merc->hp, merc->sp, merc->kill_count, merc->life_time, merc->mercenary_id) )
+		"UPDATE `%s` SET `char_id` = '%d', `class` = '%d', `hp` = '%u', `sp` = '%u', `kill_counter` = '%u', `life_time` = '%" PRtf "', `name` = '%s' WHERE `mer_id` = '%d'",
+		schema_config.mercenary_db, merc->char_id, merc->class_, merc->hp, merc->sp, merc->kill_count, merc->life_time, escaped_name, merc->mercenary_id) )
 	{ // Update DB entry
 		Sql_ShowDebug(sql_handle);
 		return false;
@@ -128,7 +131,7 @@ bool mapif_mercenary_load(int32 merc_id, uint32 char_id, struct s_mercenary *mer
 	merc->mercenary_id = merc_id;
 	merc->char_id = char_id;
 
-	if( SQL_ERROR == Sql_Query(sql_handle, "SELECT `class`, `hp`, `sp`, `kill_counter`, `life_time` FROM `%s` WHERE `mer_id` = '%d' AND `char_id` = '%d'", schema_config.mercenary_db, merc_id, char_id) )
+	if( SQL_ERROR == Sql_Query(sql_handle, "SELECT `class`, `hp`, `sp`, `kill_counter`, `life_time`, `name` FROM `%s` WHERE `mer_id` = '%d' AND `char_id` = '%d'", schema_config.mercenary_db, merc_id, char_id) )
 	{
 		Sql_ShowDebug(sql_handle);
 		return false;
@@ -145,6 +148,7 @@ bool mapif_mercenary_load(int32 merc_id, uint32 char_id, struct s_mercenary *mer
 	Sql_GetData(sql_handle,  2, &data, nullptr); merc->sp = atoi(data);
 	Sql_GetData(sql_handle,  3, &data, nullptr); merc->kill_count = atoi(data);
 	Sql_GetData(sql_handle,  4, &data, nullptr); merc->life_time = strtoll( data, nullptr, 10 );
+	Sql_GetData(sql_handle,  5, &data, nullptr); safestrncpy(merc->name, data ? data : "", sizeof(merc->name));
 	Sql_FreeResult(sql_handle);
 	if( charserv_config.save_log )
 		ShowInfo("Mercenary loaded (ID: %d / Class: %d / CID: %d).\n", merc->mercenary_id, merc->class_, merc->char_id);

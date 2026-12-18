@@ -65,7 +65,7 @@ uint64 BattlegroundDatabase::parseBodyNode(const ryml::NodeRef& node) {
 		if (!this->asString(node, "Name", name))
 			return 0;
 
-		name.resize(NAME_LENGTH);
+		name.resize(BATTLEGROUND_NAME_LENGTH);
 		bg->name = name;
 	}
 
@@ -384,7 +384,7 @@ uint64 BattlegroundDatabase::parseBodyNode(const ryml::NodeRef& node) {
 						if (!this->asString(team[team_name], "Variable", team_ptr->bg_id_var))
 							return 0;
 
-						team_ptr->bg_id_var.resize(NAME_LENGTH);
+						team_ptr->bg_id_var.resize(SCRIPT_LABEL_LENGTH);
 					}
 
 					map_entry.id = count++;
