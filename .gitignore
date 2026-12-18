@@ -88,7 +88,16 @@ Thumbs.db
 /src/common/version.hpp
 
 # /src/custom/
-/src/custom
+# Track the upstream build stubs; other local custom files remain ignored.
+/src/custom/*
+!/src/custom/atcommand.inc
+!/src/custom/atcommand_def.inc
+!/src/custom/battle_config_init.inc
+!/src/custom/battle_config_struct.inc
+!/src/custom/defines_post.hpp
+!/src/custom/defines_pre.hpp
+!/src/custom/script.inc
+!/src/custom/script_def.inc
 
 # /src/login/
 /src/login/Makefile

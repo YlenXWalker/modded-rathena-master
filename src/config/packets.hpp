@@ -41,6 +41,21 @@
 	#undef PACKETVER_MAIN_NUM
 #endif
 
+// Used in C++ as well as #if expressions; always defined for every client family.
+#if defined( PACKETVER_MAIN_NUM ) && PACKETVER_MAIN_NUM == 20250716 && !defined( PACKETVER_ZERO )
+	#define PACKETVER_SUPPORTS_COMMUNITY_PACKETS 1
+#else
+	#define PACKETVER_SUPPORTS_COMMUNITY_PACKETS 0
+#endif
+
+// Enable only with the matching WARP CustomExtName patch on every client.
+#ifndef COMMUNITY_EXTENDED_NAMES
+	#define COMMUNITY_EXTENDED_NAMES 0
+#endif
+#if COMMUNITY_EXTENDED_NAMES && !PACKETVER_SUPPORTS_COMMUNITY_PACKETS
+	#error COMMUNITY_EXTENDED_NAMES requires the 2025-07-16 main Ragexe packet version
+#endif
+
 #if PACKETVER >= 20110817
 	/// Comment to disable the official packet obfuscation support.
 	/// This requires PACKETVER 2011-08-17 or newer.
