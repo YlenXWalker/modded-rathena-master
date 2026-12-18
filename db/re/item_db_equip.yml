@@ -110378,6 +110378,8 @@ Body:
       hateffect(HAT_EF_C_POPPING_PORING_AURA,true);
     UnEquipScript: |
       hateffect(HAT_EF_C_POPPING_PORING_AURA,false);
+  # iRO aura costumes: items 20549-20558 use HatEffect IDs 100-109.
+  # WARP's CostumeAuraReplacement renders these as level-aura replacements.
   - Id: 20549
     AegisName: C_99LV_Royal_Guard_Blue
     Name: Costume Aura of the Sea Glow
@@ -110387,9 +110389,9 @@ Body:
     ArmorLevel: 1
     EquipLevelMin: 1
     Script: |
-      hateffect(HAT_EF_99LV_Royal_Guard_Blue,true);
+      hateffect(HAT_EF_99LV_ROYAL_GUARD_BLUE, true);
     UnEquipScript: |
-      hateffect(HAT_EF_99LV_Royal_Guard_Blue,false);
+      hateffect(HAT_EF_99LV_ROYAL_GUARD_BLUE, false);
   - Id: 20550
     AegisName: C_99LV_Warlock_Violet
     Name: Costume Violet Energy
@@ -110399,9 +110401,9 @@ Body:
     ArmorLevel: 1
     EquipLevelMin: 1
     Script: |
-      hateffect(HAT_EF_99LV_Warlock_Violet,true);
+      hateffect(HAT_EF_99LV_WARLOCK_VIOLET, true);
     UnEquipScript: |
-      hateffect(HAT_EF_99LV_Warlock_Violet,false);
+      hateffect(HAT_EF_99LV_WARLOCK_VIOLET, false);
   - Id: 20551
     AegisName: C_99LV_Sorcerer_LBlue
     Name: Costume Light Blue Energy
@@ -110411,9 +110413,9 @@ Body:
     ArmorLevel: 1
     EquipLevelMin: 1
     Script: |
-      hateffect(HAT_EF_99LV_Sorcerer_LBlue,true);
+      hateffect(HAT_EF_99LV_SORCERER_LBLUE, true);
     UnEquipScript: |
-      hateffect(HAT_EF_99LV_Sorcerer_LBlue,false);
+      hateffect(HAT_EF_99LV_SORCERER_LBLUE, false);
   - Id: 20552
     AegisName: C_99LV_Ranger_Green
     Name: Costume Green Energy
@@ -110423,9 +110425,9 @@ Body:
     ArmorLevel: 1
     EquipLevelMin: 1
     Script: |
-      hateffect(HAT_EF_99LV_Ranger_Green,true);
+      hateffect(HAT_EF_99LV_RANGER_GREEN, true);
     UnEquipScript: |
-      hateffect(HAT_EF_99LV_Ranger_Green,false);
+      hateffect(HAT_EF_99LV_RANGER_GREEN, false);
   - Id: 20553
     AegisName: C_99LV_Minstrel_Pink
     Name: Costume Pink Energy
@@ -110435,9 +110437,9 @@ Body:
     ArmorLevel: 1
     EquipLevelMin: 1
     Script: |
-      hateffect(HAT_EF_99LV_Minstrel_Pink,true);
+      hateffect(HAT_EF_99LV_MINSTREL_PINK, true);
     UnEquipScript: |
-      hateffect(HAT_EF_99LV_Minstrel_Pink,false);
+      hateffect(HAT_EF_99LV_MINSTREL_PINK, false);
   - Id: 20554
     AegisName: C_99LV_Archbishop_White
     Name: Costume Aura of Sanctity
@@ -110447,9 +110449,9 @@ Body:
     ArmorLevel: 1
     EquipLevelMin: 1
     Script: |
-      hateffect(HAT_EF_99LV_Archbishop_White,true);
+      hateffect(HAT_EF_99LV_ARCHBISHOP_WHITE, true);
     UnEquipScript: |
-      hateffect(HAT_EF_99LV_Archbishop_White,false);
+      hateffect(HAT_EF_99LV_ARCHBISHOP_WHITE, false);
   - Id: 20555
     AegisName: C_99LV_Guill_Silver
     Name: Costume Silver Energy
@@ -110459,9 +110461,9 @@ Body:
     ArmorLevel: 1
     EquipLevelMin: 1
     Script: |
-      hateffect(HAT_EF_99LV_Guill_Silver,true);
+      hateffect(HAT_EF_99LV_GUILL_SILVER, true);
     UnEquipScript: |
-      hateffect(HAT_EF_99LV_Guill_Silver,false);
+      hateffect(HAT_EF_99LV_GUILL_SILVER, false);
   - Id: 20556
     AegisName: C_99LV_ShadowC_Black
     Name: Costume Aura of Night
@@ -110471,9 +110473,9 @@ Body:
     ArmorLevel: 1
     EquipLevelMin: 1
     Script: |
-      hateffect(HAT_EF_99LV_ShadowC_Black,true);
+      hateffect(HAT_EF_99LV_SHADOWC_BLACK, true);
     UnEquipScript: |
-      hateffect(HAT_EF_99LV_ShadowC_Black,false);
+      hateffect(HAT_EF_99LV_SHADOWC_BLACK, false);
   - Id: 20557
     AegisName: C_99LV_Mechanic_Gold
     Name: Costume Gold Energy
@@ -110483,9 +110485,9 @@ Body:
     ArmorLevel: 1
     EquipLevelMin: 1
     Script: |
-      hateffect(HAT_EF_99LV_Mechanic_Gold,true);
+      hateffect(HAT_EF_99LV_MECHANIC_GOLD, true);
     UnEquipScript: |
-      hateffect(HAT_EF_99LV_Mechanic_Gold,false);
+      hateffect(HAT_EF_99LV_MECHANIC_GOLD, false);
   - Id: 20558
     AegisName: C_99LV_Genetic_YGreen
     Name: Costume Yellow Green Energy
@@ -110495,9 +110497,9 @@ Body:
     ArmorLevel: 1
     EquipLevelMin: 1
     Script: |
-      hateffect(HAT_EF_99LV_Genetic_YGreen,true);
+      hateffect(HAT_EF_99LV_GENETIC_YGREEN, true);
     UnEquipScript: |
-      hateffect(HAT_EF_99LV_Genetic_YGreen,false);
+      hateffect(HAT_EF_99LV_GENETIC_YGREEN, false);
   - Id: 20559
     AegisName: C_160LV_Rune_Red
     Name: Costume Red Aura
